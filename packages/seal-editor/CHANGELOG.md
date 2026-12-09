@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.5.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.4.0...@republicroad/seal-editor@2.5.0) (2026-12-09)
+
+customFunctions 特性族批 2（参数值生命周期：红显/预填/签名预览/drift 修复/切函数智能保留——用户全项裁断）。
+
+### Features
+
+- **cf:** 行级必填红显——required 且无值的参数行红显（data-missing-required）+ 参数区头部缺参计数；此前只有 drift 计数、缺哪行要逐行扫
+- **cf:** schema default 预填——新增实例按 properties[].default 自动填充 kwargs（ComfyUI 惯例）
+- **cf:** 函数选项签名预览——下拉项两行（函数名 + 参数类型签名摘要 + description 截断）
+- **cf:** drift 一键修复（n8n Fix up 形态，补值策略用户裁定）——「按当前签名修复」钮：missing 补 schema default（无则补类型缺省值 string→空串/number→0/boolean→false/object→{}/array→[]），unrecognized 孤儿清除；一次实例更新（undo 可回）+ 修复计数提示
+- **cf:** 切函数智能保留（用户裁定语义）——切换函数时同名且同类型参数保留，其余丢弃 + 保留/丢弃计数提示；替换原 kwargs 全清
+
 # [2.4.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.3.1...@republicroad/seal-editor@2.4.0) (2026-12-09)
 
 customFunctions 特性族批 1（契约防坑 + 实例管理，verdict 提案 upstream-seal-editor-custom-functions-contract.md O1-O5 采纳 + 实例复制）。
