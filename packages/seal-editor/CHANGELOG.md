@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.3.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.3.0...@republicroad/seal-editor@2.3.1) (2026-12-09)
+
+### Bug Fixes
+
+- **theme:** 岛根补 `position: relative`——浮层 portal 挂岛后 offsetParent 漂移（2.3.0 伴生回归）：`.seal-root` 无 position 声明（非 positioned），floating-ui absolute 的坐标基准（portal 容器须 positioned 的契约）被宿主布局的 positioned/transformed 祖先劫持——verdict 函数下拉远飘到描述文字上方实证；修=岛根 relative（浮层 offsetParent 恒为岛根，任意宿主布局免疫），relative + z-auto 不建层叠上下文，z 阶梯不受影响；回归钉=theme-chrome 断言 tokens.css 源含声明
+
 # [2.3.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.2.1...@republicroad/seal-editor@2.3.0) (2026-11-09)
 
 navbar-5 默认头部批内核配套 + 浮层透明系统性修复（appshell 侧随 seal-appshell 2.3.0）。
