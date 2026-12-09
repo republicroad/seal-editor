@@ -34,6 +34,8 @@ export type DecisionGraphWrapperProps = {
   toolbarItems?: ToolbarItem[];
   userResolver?: UserResolver;
   customFunctions?: any;
+  /** 批 3 cf-8：单实例试跑执行通道（appshell 层适配 simulateHandler 剥 .simulation） */
+  runInstanceHandler?: (subGraph: never, input: unknown) => Promise<never> | never;
 };
 
 const ResolveUserEffect: React.FC<{ userResolver?: UserResolver }> = ({ userResolver }) => {
@@ -69,7 +71,7 @@ const ResolveUserEffect: React.FC<{ userResolver?: UserResolver }> = ({ userReso
 
 export const DecisionGraphWrapper = React.memo(
   forwardRef<GraphRef, DecisionGraphWrapperProps>(function DecisionGraphWrapperInner(
-    { reactFlowProOptions, tabBarExtraContent, toolbarItems, userResolver, customFunctions },
+    { reactFlowProOptions, tabBarExtraContent, toolbarItems, userResolver, customFunctions, runInstanceHandler },
     ref,
   ) {
     const [disableTabs, setDisableTabs] = useState(false);
@@ -139,7 +141,7 @@ export const DecisionGraphWrapper = React.memo(
             onDisableTabs={setDisableTabs}
           />
           <GraphNodes className={clsx([!hasActiveNode && viewConfig?.enabled && 'flex flex-col'])} />
-          <TabContents customFunctions={customFunctions} />
+          <TabContents customFunctions={customFunctions} runInstanceHandler={runInstanceHandler} />
         </div>
         {!focusMode && <GraphPanel />}
       </>
@@ -147,86 +149,97 @@ export const DecisionGraphWrapper = React.memo(
   }),
 );
 
-const TabContents: React.FC<{ customFunctions?: any }> = React.memo(({ customFunctions }) => {
-  const { openNodes, activeNodeId, components, user, disabled, customNodes } = useDecisionGraphState(
-    ({ decisionGraph, openTabs, activeTab, components, user, disabled, customNodes }) => {
-      const activeNodeId = (decisionGraph?.nodes ?? []).find((node) => node.id === activeTab)?.id;
-      const openNodes = (decisionGraph?.nodes ?? []).filter((node) => openTabs.includes(node.id));
+const TabContents: React.FC<{ customFunctions?: any; runInstanceHandler?: unknown }> = React.memo(
+  ({ customFunctions, runInstanceHandler }) => {
+    const { openNodes, activeNodeId, components, user, disabled, customNodes } = useDecisionGraphState(
+      ({ decisionGraph, openTabs, activeTab, components, user, disabled, customNodes }) => {
+        const activeNodeId = (decisionGraph?.nodes ?? []).find((node) => node.id === activeTab)?.id;
+        const openNodes = (decisionGraph?.nodes ?? []).filter((node) => openTabs.includes(node.id));
 
-      return {
-        openNodes: openNodes.map(({ id, type, name, content }) => ({
-          id,
-          type,
-          name,
-          kind:
-            typeof (content as { kind?: unknown } | undefined)?.kind === 'string'
-              ? (content as { kind: string }).kind
-              : undefined,
-          config: (content as { config?: unknown } | undefined)?.config,
-        })),
-        activeNodeId,
-        components,
-        user,
-        disabled,
-        customNodes,
-      };
-    },
-  );
+        return {
+          openNodes: openNodes.map(({ id, type, name, content }) => ({
+            id,
+            type,
+            name,
+            kind:
+              typeof (content as { kind?: unknown } | undefined)?.kind === 'string'
+                ? (content as { kind: string }).kind
+                : undefined,
+            config: (content as { config?: unknown } | undefined)?.config,
+          })),
+          activeNodeId,
+          components,
+          user,
+          disabled,
+          customNodes,
+        };
+      },
+    );
 
-  const containerRef = useRef<HTMLDivElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
 
-  return (
-    <div style={{ display: 'contents' }} ref={containerRef}>
-      {openNodes.map((node) => (
-        <div
-          key={node?.id}
-          className={clsx([
-            'relative h-full w-full flex-1 min-h-0 bg-[var(--seal-color-bg-container)] outline-none focus:outline-none focus-within:outline-none',
-            activeNodeId === node?.id ? 'flex flex-col' : 'hidden',
-          ])}
-        >
-          {/* 伸展包裹：列向 + 子级拉满——renderTab 根无论自带 height:100%
+    return (
+      <div style={{ display: 'contents' }} ref={containerRef}>
+        {openNodes.map((node) => (
+          <div
+            key={node?.id}
+            className={clsx([
+              'relative h-full w-full flex-1 min-h-0 bg-[var(--seal-color-bg-container)] outline-none focus:outline-none focus-within:outline-none',
+              activeNodeId === node?.id ? 'flex flex-col' : 'hidden',
+            ])}
+          >
+            {/* 伸展包裹：列向 + 子级拉满——renderTab 根无论自带 height:100%
               与否都占满面板块（行向会让子元素主轴按内容宽收缩，右栏被拽窄） */}
-          <div className='flex min-h-0 w-full flex-1 flex-col overflow-hidden [&>*]:h-full'>
-            {match(node?.type)
-              .with(NodeKind.DecisionTable, () =>
-                decisionTableSpecification?.renderTab?.({ id: node?.id, user, disabled, node }),
-              )
-              .with(NodeKind.Function, () => functionSpecification?.renderTab?.({ id: node?.id, user, disabled, node }))
-              .with(NodeKind.Expression, () =>
-                expressionSpecification?.renderTab?.({ id: node?.id, user, disabled, node }),
-              )
-              .with(NodeKind.Input, () => inputSpecification?.renderTab?.({ id: node?.id, user, disabled, node }))
-              .with(NodeKind.Output, () => outputSpecification?.renderTab?.({ id: node?.id, user, disabled, node }))
+            <div className='flex min-h-0 w-full flex-1 flex-col overflow-hidden [&>*]:h-full'>
+              {match(node?.type)
+                .with(NodeKind.DecisionTable, () =>
+                  decisionTableSpecification?.renderTab?.({ id: node?.id, user, disabled, node }),
+                )
+                .with(NodeKind.Function, () =>
+                  functionSpecification?.renderTab?.({ id: node?.id, user, disabled, node }),
+                )
+                .with(NodeKind.Expression, () =>
+                  expressionSpecification?.renderTab?.({ id: node?.id, user, disabled, node }),
+                )
+                .with(NodeKind.Input, () => inputSpecification?.renderTab?.({ id: node?.id, user, disabled, node }))
+                .with(NodeKind.Output, () => outputSpecification?.renderTab?.({ id: node?.id, user, disabled, node }))
 
-              .otherwise(() => {
-                const component = components.find((cmp) => cmp.type === node.type);
-                if (component) {
-                  return component?.renderTab?.({ id: node.id, user, customFunctions, disabled, node });
-                }
-
-                if (node.kind) {
-                  // ADR-017：kind 精确 + tester 谓词统一解析（rank 降序，同 rank 按声明序）
-                  const customSpec = resolveCustomNode(customNodes, node);
-                  if (customSpec?.renderTab) {
-                    return customSpec.renderTab({
-                      id: node.id,
-                      user,
-                      customFunctions,
-                      disabled,
-                      node: { id: node.id, name: node.name, kind: node.kind, config: node.config },
-                    });
+                .otherwise(() => {
+                  const component = components.find((cmp) => cmp.type === node.type);
+                  if (component) {
+                    return component?.renderTab?.({ id: node.id, user, customFunctions, disabled, node });
                   }
-                  // 无自定义 renderTab 的 kind 节点（容器/旧版 UDF）回退到
-                  // 自定义函数表格——与 zrule 行为一致
-                  return <CustomFunctionTable id={node.id} user={user} customFunctions={customFunctions} />;
-                }
 
-                return null;
-              })}
+                  if (node.kind) {
+                    // ADR-017：kind 精确 + tester 谓词统一解析（rank 降序，同 rank 按声明序）
+                    const customSpec = resolveCustomNode(customNodes, node);
+                    if (customSpec?.renderTab) {
+                      return customSpec.renderTab({
+                        id: node.id,
+                        user,
+                        customFunctions,
+                        disabled,
+                        node: { id: node.id, name: node.name, kind: node.kind, config: node.config },
+                      });
+                    }
+                    // 无自定义 renderTab 的 kind 节点（容器/旧版 UDF）回退到
+                    // 自定义函数表格——与 zrule 行为一致
+                    return (
+                      <CustomFunctionTable
+                        id={node.id}
+                        user={user}
+                        customFunctions={customFunctions}
+                        runInstanceHandler={runInstanceHandler}
+                      />
+                    );
+                  }
+
+                  return null;
+                })}
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
-  );
-});
+        ))}
+      </div>
+    );
+  },
+);

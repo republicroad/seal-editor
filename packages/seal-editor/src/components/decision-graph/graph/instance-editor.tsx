@@ -39,9 +39,20 @@ export const resultPreview = (value: unknown, max = 42): string => {
 export const isErrorResult = (value: unknown): boolean =>
   value !== null && typeof value === 'object' && !Array.isArray(value) && 'error' in (value as Record<string, unknown>);
 
+export type InstanceRunState = {
+  running: boolean;
+  output?: unknown;
+  isError?: boolean;
+  ranAt?: string;
+};
+
 type InstanceEditorProps = {
   instances: FunctionInstance[];
   functionScope: FunctionScope;
+  /** 批 3 cf-8：单实例试跑触发（tab 层负责执行；本实例缺参时钮禁用） */
+  onRunRequest?: () => void;
+  /** 批 3 cf-8：试跑状态（就地回显，不写回 simulator） */
+  instanceRunState?: InstanceRunState | null;
   disabled?: boolean;
   /** 引用模式字段路径（输入节点 InputContract 字段树投影；空 = 引用模式隐藏） */
   fieldPaths?: string[];
@@ -73,6 +84,8 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
   schedule,
   nodeId,
   parameterOptions: parameterOptionsProp,
+  onRunRequest,
+  instanceRunState,
   onChange,
 }) => {
   const t = useT();
@@ -504,6 +517,24 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                     : t('cf.unknownFunction')}
                 </Typography.Text>
               )}
+              {onRunRequest && (
+                <div className='flex justify-end'>
+                  <Button
+                    size='small'
+                    type='primary'
+                    disabled={disabled || missingRequiredCount > 0 || !!instanceRunState?.running}
+                    title={
+                      missingRequiredCount > 0
+                        ? t('cf.requiredMissingCount', { count: missingRequiredCount })
+                        : t('cf.runInstance')
+                    }
+                    data-testid='instance-run'
+                    onClick={onRunRequest}
+                  >
+                    {instanceRunState?.running ? '…' : '▶'} {t('cf.runInstance')}
+                  </Button>
+                </div>
+              )}
               {resetHint && (
                 <Typography.Text data-testid='instance-reset-hint' className='pl-[122px] text-[11px] opacity-60'>
                   {t('cf.paramResetHint', { kept: resetHint.kept, dropped: resetHint.dropped })}
@@ -642,6 +673,25 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                     </button>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* 批 3 cf-8：单实例试跑结果（就地回显，不写回 simulator） */}
+            {instanceRunState && !instanceRunState.running && instanceRunState.ranAt && (
+              <div className='flex flex-col gap-1.5' data-testid='instance-run-result'>
+                <div className='flex items-baseline justify-between gap-2'>
+                  <Typography.Text className='text-xs opacity-70'>{t('cf.instanceRunTag')}</Typography.Text>
+                  <Typography.Text className='text-[10px] opacity-40'>{instanceRunState.ranAt}</Typography.Text>
+                </div>
+                <pre
+                  className={`max-h-40 overflow-auto rounded-md border px-2.5 py-2 font-mono text-[11px] leading-relaxed ${
+                    instanceRunState.isError
+                      ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                      : 'border-border bg-muted/40'
+                  }`}
+                >
+                  {resultPreview(instanceRunState.output, 2000)}
+                </pre>
               </div>
             )}
 

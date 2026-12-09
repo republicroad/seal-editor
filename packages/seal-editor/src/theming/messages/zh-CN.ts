@@ -438,6 +438,8 @@ export const zhCN: Record<string, string> = {
   'cf.argsFixupDone': '已修复：补 {{added}} · 清 {{removed}}',
   'cf.paramResetHint': '保留 {{kept}} 个同名参数，丢弃 {{dropped}} 个',
   'cf.requiredMissingCount': '{{count}} 个必填未填',
+  'cf.runInstance': '试跑实例',
+  'cf.instanceRunTag': '实例试跑结果',
   'cf.orphanScopeHint': '原命名空间已下线（{{kind}}），当前可选全部函数',
   'cf.field': '字段',
   'cf.fieldInsert': '插入字段路径',

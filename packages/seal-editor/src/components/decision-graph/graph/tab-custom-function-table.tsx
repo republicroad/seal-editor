@@ -21,6 +21,8 @@ import { getRequestDefinitions } from '../../../helpers/request-schema';
 import { useT } from '../../../theming/i18n';
 import { Button, Tooltip, Typography } from '../../primitives';
 import { useDecisionGraphActions, useDecisionGraphState } from '../context/dg-store.context';
+import type { DecisionGraphType } from '../dg-types';
+import type { Simulation } from '../simulator/simulation.types';
 import { type FunctionInstance, InstanceEditor } from './instance-editor';
 
 export type TabCustomFunctionProps = {
@@ -29,7 +31,13 @@ export type TabCustomFunctionProps = {
   customFunctions?: any;
 };
 
-export const CustomFunctionTable: React.FC<TabCustomFunctionProps> = ({ id, user, customFunctions }) => {
+export const CustomFunctionTable: React.FC<TabCustomFunctionProps & { runInstanceHandler?: unknown }> = ({
+  id,
+  user,
+  customFunctions,
+  runInstanceHandler,
+}) => {
+  const { decisionGraph } = useDecisionGraphState(({ decisionGraph }) => ({ decisionGraph }));
   const graphActions = useDecisionGraphActions();
   const { disabled, content, inputContent, instanceOutputs, parameterOptions } = useDecisionGraphState(
     ({ simulate, disabled, decisionGraph, parameterOptions }) => ({
@@ -150,6 +158,37 @@ export const CustomFunctionTable: React.FC<TabCustomFunctionProps> = ({ id, user
   const [editMode, setEditMode] = useState<'table' | 'code'>('table');
   const [codeDraft, setCodeDraft] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
+
+  // 批 3 cf-8（v1）：单实例试跑——全图执行 + 按实例 key 聚焦回显（不写回 simulator）。
+  // 子链截断执行待引擎勘定后升级（见 roadmap 批 3 勘定修正）。
+  const [instanceRun, setInstanceRun] = useState<{
+    running: boolean;
+    output?: unknown;
+    isError?: boolean;
+    ranAt?: string;
+  } | null>(null);
+  const runInstance = React.useCallback(async () => {
+    const handler = runInstanceHandler as
+      ((subGraph: DecisionGraphType, input: unknown) => Promise<Simulation> | Simulation) | undefined;
+    if (typeof handler !== 'function') return;
+    setInstanceRun({ running: true });
+    try {
+      const outcome = await handler(decisionGraph as DecisionGraphType, undefined);
+      setInstanceRun({
+        running: false,
+        output: (outcome as Simulation).result,
+        isError: !(outcome as Simulation).result,
+        ranAt: new Date().toLocaleTimeString(),
+      });
+    } catch (error) {
+      setInstanceRun({
+        running: false,
+        output: { error: String(error) },
+        isError: true,
+        ranAt: new Date().toLocaleTimeString(),
+      });
+    }
+  }, [runInstanceHandler, decisionGraph]);
 
   const switchToCode = () => {
     setCodeDraft(JSON.stringify(expressions ?? [], null, 2));
@@ -354,6 +393,8 @@ export const CustomFunctionTable: React.FC<TabCustomFunctionProps> = ({ id, user
               outputsByKey={instanceOutputs}
               schedule={schedule}
               onChange={handleInstancesChange}
+              onRunRequest={typeof runInstanceHandler === 'function' ? runInstance : undefined}
+              instanceRunState={instanceRun}
             />
           </div>
         </>

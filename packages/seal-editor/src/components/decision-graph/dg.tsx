@@ -30,7 +30,10 @@ export type DecisionGraphThemeOptions = {
 export type DecisionGraphRef = GraphRef;
 
 export const DecisionGraph = forwardRef<DecisionGraphRef, DecisionGraphProps & DecisionGraphThemeOptions>(
-  ({ reactFlowProOptions, tabBarExtraContent, toolbarItems, userResolver, theme, seeds, ...props }, ref) => {
+  (
+    { reactFlowProOptions, tabBarExtraContent, toolbarItems, userResolver, theme, seeds, runInstanceHandler, ...props },
+    ref,
+  ) => {
     // M2 自持岛根（ADR-025）：内核自渲染 .seal-root——宿主不再需要提供岛根
     // div/类名；theme.mode 显式时写 data-mode，未传则不写=继承最近祖先作用域
     // （宿主自身 data-mode 驱动），两者皆无回落基础亮色。透明表面透宿主底、
@@ -49,6 +52,7 @@ export const DecisionGraph = forwardRef<DecisionGraphRef, DecisionGraphProps & D
                     toolbarItems={toolbarItems}
                     userResolver={userResolver}
                     customFunctions={props.customFunctions}
+                    runInstanceHandler={runInstanceHandler as never}
                   />
                   <DecisionGraphInferTypes />
                   <DecisionGraphEmpty {...props} />

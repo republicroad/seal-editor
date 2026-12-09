@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.6.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.5.1...@republicroad/seal-editor@2.6.0) (2026-12-09)
+
+customFunctions 特性族批 3 v1（单实例试跑——n8n "Test step" 形态；子链截断执行待引擎勘定后升级，见 roadmap 批 3 勘定修正）。
+
+### Features
+
+- **cf:** 单实例试跑（Function 实例详情头部「Run instance」钮）——v1 全图执行 + 按实例 key 聚焦回显：结果就地显示于实例编辑器（instance run 来源标记 + 时间戳 + error 红显），不写回 simulator（不污染全图 Runs 历史）；必填缺参时按钮禁用 + tooltip 缺参计数（联动参数区红显）
+- **graph:** `runInstanceHandler` prop——执行通道沿 customFunctions 同款链下传（DecisionGraph → Wrapper → TabContents → CustomFunctionTable）；appshell SkinnedDecisionGraph 经 restProps 自动透传，宿主可用 `createExecuteSimulate` 组装传入
+
 # [2.5.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.5.0...@republicroad/seal-editor@2.5.1) (2026-12-09)
 
 ### Bug Fixes
