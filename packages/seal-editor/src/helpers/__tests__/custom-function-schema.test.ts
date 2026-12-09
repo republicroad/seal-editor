@@ -1,8 +1,6 @@
 import { describe, expect, it, test } from 'vitest';
 
-import type {
-  CustomFunctionNamespace,
-  CustomFunctionTool} from '../custom-function-schema';
+import type { CustomFunctionNamespace, CustomFunctionTool } from '../custom-function-schema';
 import {
   buildDefaultFunctionExpression,
   buildInstanceViews,
