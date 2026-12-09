@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.7.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.6.0...@republicroad/seal-editor@2.7.0) (2026-12-09)
+
+customFunctions 特性族批 3 续（run-gate 补参面板 + 行内上游引用 chips）。
+
+### Features
+
+- **cf:** run-gate 补参面板——「Run instance」点击时缺值必填 → 弹「Run with inputs」面板：缺参清单 + 类型感知控件（string/number 输入、boolean 开关）+ 上游输出字段 chips（点击写 reference 信封，动态解析非快照）；确认后**持久写回 kwargs**（一次 undo 会话）并自动开始试跑。Run 钮改恒可点（缺参引导进面板，替代禁用死路）
+- **cf:** 行内上游引用 chips——缺值必填参数行下方内联上游输出字段 chips（点击写 reference），免滚动到 Reference sources 区
+
 # [2.6.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.5.1...@republicroad/seal-editor@2.6.0) (2026-12-09)
 
 customFunctions 特性族批 3 v1（单实例试跑——n8n "Test step" 形态；子链截断执行待引擎勘定后升级，见 roadmap 批 3 勘定修正）。
