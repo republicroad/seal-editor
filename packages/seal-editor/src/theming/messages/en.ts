@@ -455,6 +455,10 @@ export const en = {
   'cf.catalogEmptyMisconfigured':
     'Function catalog is empty or malformed — check the customFunctions entries (each needs { name, tools: [...] })',
   'cf.duplicateInstance': 'Duplicate instance',
+  'cf.argsFixup': 'Fix up to signature',
+  'cf.argsFixupDone': 'Fixed: {{added}} filled · {{removed}} removed',
+  'cf.paramResetHint': 'Kept {{kept}} same-name param(s), dropped {{dropped}}',
+  'cf.requiredMissingCount': '{{count}} required missing',
   'cf.orphanScopeHint': 'Original namespace offline ({{kind}}) — all functions are selectable',
   'cf.field': 'Field',
   'cf.fieldInsert': 'Insert field path',

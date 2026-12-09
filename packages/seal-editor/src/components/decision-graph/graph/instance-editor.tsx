@@ -95,11 +95,45 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
   };
 
   const addInstance = () => {
-    const fn = functions[0]?.name ?? '';
+    const fn = functions[0];
+    // 批 2 cf-2：schema default 预填（ComfyUI 惯例——新增实例即带默认参数值）
+    const kwargs: Record<string, unknown> = {};
+    const props = fn?.parameters?.properties ?? {};
+    for (const [k, def] of Object.entries(props)) {
+      if (def && def.default !== undefined) kwargs[k] = def.default;
+    }
     const id = crypto.randomUUID();
-    const next = [...instances, { id, key: `output_${instances.length + 1}`, call: { $call: fn, kwargs: {} } }];
+    const next = [...instances, { id, key: `output_${instances.length + 1}`, call: { $call: fn?.name ?? '', kwargs } }];
     onChange(next);
     setSelectedId(id);
+  };
+
+  /** 批 2 cf-4：类型缺省值（drift 修复的补值兜底——无 schema default 时） */
+  const typeDefaultValue = (type: string): unknown =>
+    type === 'number' ? 0 : type === 'boolean' ? false : type === 'object' ? {} : type === 'array' ? [] : '';
+
+  /** 批 2 cf-4：按当前签名一键修复 drift（missing 补 default/类型缺省，unrecognized 孤儿清除；一次 undo 会话） */
+  const fixupToSignature = () => {
+    if (!selected || !selectedFn) return;
+    const props = selectedFn.parameters?.properties ?? {};
+    const nextKwargs: Record<string, unknown> = {};
+    let added = 0;
+    for (const name of paramNames) {
+      const raw = selected.call.kwargs[name];
+      if (raw === undefined || raw === null) {
+        const def = props[name]?.default;
+        nextKwargs[name] =
+          def !== undefined
+            ? def
+            : typeDefaultValue(typeof props[name]?.type === 'string' ? props[name].type : 'string');
+        added += 1;
+      } else {
+        nextKwargs[name] = raw;
+      }
+    }
+    const removed = Object.keys(selected.call.kwargs).filter((k) => !paramNames.includes(k)).length;
+    updateInstance(selected.id, { call: { ...selected.call, kwargs: nextKwargs } });
+    setFixupHint({ added, removed });
   };
 
   const removeInstance = (id: string) => {
@@ -146,6 +180,27 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
     }
     return [{ value: selected.call.$call, label: selected.call.$call }, ...fnOptions];
   }, [fnOptions, selected]);
+  /** 批 2 cf-3：签名预览——下拉项两行（函数名 + 参数类型签名摘要；description 由函数目录带出） */
+  const fnOptionRender = useMemo(
+    () =>
+      ({ data }: { data: { value: unknown; label?: React.ReactNode } }) => {
+        const fn = functions.find((f: { name?: string }) => f.name === data.value);
+        const props = fn?.parameters?.properties ?? {};
+        const sig = Object.keys(props)
+          .map((k) => `${k}: ${typeof props[k]?.type === 'string' ? props[k].type : 'string'}`)
+          .join(', ');
+        return (
+          <div className='flex min-w-0 flex-col py-0.5'>
+            <span className='font-mono text-xs'>
+              {String(data.value)}
+              {sig ? `(${sig})` : '()'}
+            </span>
+            {fn?.description ? <span className='truncate text-[10px] opacity-60'>{fn.description}</span> : null}
+          </div>
+        );
+      },
+    [functions],
+  );
   const paramNames = useMemo(
     () => (selectedFn ? Object.keys(selectedFn.parameters?.properties ?? {}) : []),
     [selectedFn],
@@ -181,6 +236,18 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
   // 未聚焦参数 → 回退复制。宿主粘贴进 args 表达式同样建隐式依赖边（ADR-015 增补）。
   const [copiedRef, setCopiedRef] = useState<string | null>(null);
   const [activeParamName, setActiveParamName] = useState<string | null>(null);
+  /** 批 2 cf-4：drift 修复结果提示（+补/清 计数） */
+  const [fixupHint, setFixupHint] = useState<{ added: number; removed: number } | null>(null);
+  /** 批 2 cf-5：切函数智能保留提示（kept 同名保留 / dropped 丢弃） */
+  const [resetHint, setResetHint] = useState<{ kept: number; dropped: number } | null>(null);
+  /** 批 2 cf-1：必填缺值行级计数 */
+  const missingRequiredCount = selected
+    ? paramNames.filter((name) => {
+        if (!requiredParams.has(name)) return false;
+        const raw = selected.call.kwargs[name];
+        return raw === undefined || raw === null || raw === '';
+      }).length
+    : 0;
   const copyRef = (ref: string) => {
     void navigator.clipboard?.writeText(ref).catch(() => {});
     setCopiedRef(ref);
@@ -242,6 +309,7 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
             disabled={disabled}
             onClick={addInstance}
             aria-label={t('cf.addInstance')}
+            data-testid='instance-add'
           >
             + {t('cf.addInstance')}
           </Button>
@@ -393,13 +461,36 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
             <div className='flex flex-col gap-2.5'>
               <div className='grid grid-cols-[120px_minmax(0,1fr)] items-center gap-2'>
                 <Typography.Text className='text-xs opacity-70'>{t('cf.function')}</Typography.Text>
-                <Select
-                  disabled={disabled}
-                  value={selected.call.$call || undefined}
-                  placeholder={t('cf.function')}
-                  onChange={(v: string) => updateInstance(selected.id, { call: { $call: v, kwargs: {} } })}
-                  options={fnDisplayOptions}
-                />
+                <div data-testid='instance-fn-select' className='min-w-0'>
+                  <Select
+                    disabled={disabled}
+                    value={selected.call.$call || undefined}
+                    placeholder={t('cf.function')}
+                    optionRender={fnOptionRender}
+                    onChange={(v: string) => {
+                      // 批 2 cf-5（用户裁定语义）：切函数智能保留——同名且同类型参数保留，其余丢弃
+                      const nextFn = functions.find((f: { name?: string }) => f.name === v);
+                      const nextProps = nextFn?.parameters?.properties ?? {};
+                      const oldProps = selectedFn?.parameters?.properties ?? {};
+                      const kept: Record<string, unknown> = {};
+                      let dropped = 0;
+                      for (const [k, val] of Object.entries(selected.call.kwargs)) {
+                        if (k in nextProps) {
+                          const oldT = typeof oldProps[k]?.type === 'string' ? oldProps[k].type : 'string';
+                          const newT = typeof nextProps[k]?.type === 'string' ? nextProps[k].type : 'string';
+                          if (oldT === newT) {
+                            kept[k] = val;
+                            continue;
+                          }
+                        }
+                        dropped += 1;
+                      }
+                      updateInstance(selected.id, { call: { $call: v, kwargs: kept } });
+                      setResetHint({ kept: Object.keys(kept).length, dropped });
+                    }}
+                    options={fnDisplayOptions}
+                  />
+                </div>
               </div>
               {selectedFnMissing && (
                 <Typography.Text
@@ -411,6 +502,11 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                       ? t('cf.catalogEmptyMisconfigured')
                       : t('cf.noFunctionsInScope')
                     : t('cf.unknownFunction')}
+                </Typography.Text>
+              )}
+              {resetHint && (
+                <Typography.Text data-testid='instance-reset-hint' className='pl-[122px] text-[11px] opacity-60'>
+                  {t('cf.paramResetHint', { kept: resetHint.kept, dropped: resetHint.dropped })}
                 </Typography.Text>
               )}
               {orphanKind && (
@@ -571,10 +667,18 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
             {/* 参数区：声明序参数行（名称 + 必填星 + 类型标）× TypedInput */}
             {paramNames.length > 0 && (
               <>
-                <div className='border-t border-border pt-3'>
+                <div className='flex items-baseline justify-between border-t border-border pt-3'>
                   <Typography.Text className='text-[11px] font-medium uppercase tracking-wide opacity-60'>
                     {t('cf.paramSection')}
                   </Typography.Text>
+                  {missingRequiredCount > 0 && (
+                    <Typography.Text
+                      data-testid='param-required-missing-count'
+                      className='text-[11px] text-destructive'
+                    >
+                      {t('cf.requiredMissingCount', { count: missingRequiredCount })}
+                    </Typography.Text>
+                  )}
                 </div>
                 <div className='flex flex-col gap-2.5'>
                   {paramNames.map((name) => {
@@ -586,9 +690,26 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                       <div
                         key={name}
                         data-testid={`param-row-${name}`}
+                        data-missing-required={
+                          requiredParams.has(name) &&
+                          (() => {
+                            const raw = selected.call.kwargs[name];
+                            return raw === undefined || raw === null || raw === '';
+                          })()
+                            ? 'true'
+                            : undefined
+                        }
                         className={clsx(
-                          'grid grid-cols-[120px_minmax(0,1fr)] items-center gap-2 rounded-md',
+                          'grid grid-cols-[120px_minmax(0,1fr)] items-center gap-2 rounded-md border',
                           activeParamName === name && 'bg-[var(--seal-color-warning-bg)]',
+                          // 批 2 cf-1：必填缺值行级红显
+                          requiredParams.has(name) &&
+                            (() => {
+                              const raw = selected.call.kwargs[name];
+                              return raw === undefined || raw === null || raw === '';
+                            })()
+                            ? 'border-destructive/40 bg-destructive/5'
+                            : 'border-transparent',
                         )}
                         onClick={() => setActiveParamName(name)}
                       >
@@ -639,13 +760,28 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
               <Typography.Text className='text-xs opacity-50'>{t('cf.noParams')}</Typography.Text>
             )}
             {selectedDrift && (
-              <Typography.Text
-                data-testid='instance-drift-hint'
-                className='text-[11px] text-amber-700 dark:text-amber-400'
-              >
-                {t('cf.argsDriftTitle')}: {t('cf.argsDriftMissing')} {selectedDrift.missing} ·{' '}
-                {t('cf.argsDriftUnrecognized')} {selectedDrift.unrecognized}
-              </Typography.Text>
+              <div className='flex items-center gap-2' data-testid='instance-drift-hint'>
+                <Typography.Text className='text-[11px] text-amber-700 dark:text-amber-400'>
+                  {t('cf.argsDriftTitle')}: {t('cf.argsDriftMissing')} {selectedDrift.missing} ·{' '}
+                  {t('cf.argsDriftUnrecognized')} {selectedDrift.unrecognized}
+                </Typography.Text>
+                {!disabled && selectedFn && (
+                  <Button
+                    size='small'
+                    type='link'
+                    className='!px-1 !py-0'
+                    data-testid='instance-drift-fixup'
+                    onClick={fixupToSignature}
+                  >
+                    {t('cf.argsFixup')}
+                  </Button>
+                )}
+                {fixupHint && (
+                  <Typography.Text className='text-[11px] opacity-60'>
+                    {t('cf.argsFixupDone', { added: fixupHint.added, removed: fixupHint.removed })}
+                  </Typography.Text>
+                )}
+              </div>
             )}
           </div>
         ) : (

@@ -259,8 +259,8 @@ describe('InstanceEditor（主从编辑器深化）', () => {
     ) as HTMLElement;
     await user.click(fnTrigger);
     const options = [...document.querySelectorAll('[role="option"]')].map((o) => o.textContent);
-    expect(options).toContain('ghost_fn');
-    expect(options).toContain('fraud_score');
+    expect(options.some((o: string) => o.includes('ghost_fn'))).toBe(true);
+    expect(options.some((o: string) => o.includes('fraud_score'))).toBe(true);
   });
 
   it('空作用域：新增实例右栏仍渲染并提示宿主补函数目录', async () => {
@@ -421,5 +421,131 @@ describe('InstanceEditor duplicate（批 1 cf-7）', () => {
     await user.click(within(row as HTMLElement).getByTestId('instance-duplicate'));
     const next = onChange.mock.calls[0][0] as FunctionInstance[];
     expect(next[2].key).toBe('out_1-copy-2');
+  });
+});
+
+describe('InstanceEditor 参数值生命周期（批 2 · 2.5.0）', () => {
+  it('cf-1 行级必填红显：required 无值行 data-missing-required=true + 头部计数', () => {
+    const scope = {
+      mode: 'scoped',
+      catalogProvided: true,
+      functions: [
+        {
+          name: 'fraud_score',
+          parameters: {
+            type: 'object',
+            properties: { amount: { type: 'number' }, tier: { type: 'string', default: 'GOLD' } },
+            required: ['amount'],
+          },
+        },
+      ],
+    };
+    const { container } = render(
+      <InstanceEditor
+        instances={[{ id: 'i1', key: 'out_1', call: { $call: 'fraud_score', kwargs: { tier: 'GOLD' } } }]}
+        functionScope={scope as unknown as FunctionScope}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(container.querySelector('[data-testid="param-row-amount"]')?.getAttribute('data-missing-required')).toBe(
+      'true',
+    );
+    expect(container.querySelector('[data-testid="param-required-missing-count"]')?.textContent).toContain('1');
+  });
+
+  it('cf-2 default 预填：新增实例 kwargs 带 schema default', async () => {
+    const user = userEvent.setup();
+    const scope = {
+      mode: 'scoped',
+      catalogProvided: true,
+      functions: [
+        {
+          name: 'fraud_score',
+          parameters: {
+            type: 'object',
+            properties: { tier: { type: 'string', default: 'GOLD' }, weight: { type: 'number', default: 5 } },
+          },
+        },
+      ],
+    };
+    const onChange = vi.fn();
+    render(<InstanceEditor instances={[]} functionScope={scope as unknown as FunctionScope} onChange={onChange} />);
+    await user.click(screen.getByTestId('instance-add'));
+    const kwargs = (onChange.mock.calls[0][0][0] as FunctionInstance).call.kwargs;
+    expect(kwargs).toEqual({ tier: 'GOLD', weight: 5 });
+  });
+
+  it('cf-4 drift 一键修复：missing 补类型缺省 + unrecognized 孤儿清除', async () => {
+    const user = userEvent.setup();
+    const scope = {
+      mode: 'scoped',
+      catalogProvided: true,
+      functions: [
+        {
+          name: 'fraud_score',
+          parameters: {
+            type: 'object',
+            properties: {
+              amount: { type: 'number', default: 100 },
+              flag: { type: 'boolean' },
+              note: { type: 'string' },
+            },
+            required: ['amount', 'flag', 'note'],
+          },
+        },
+      ],
+    };
+    const onChange = vi.fn();
+    render(
+      <InstanceEditor
+        instances={[{ id: 'i1', key: 'out_1', call: { $call: 'fraud_score', kwargs: { orphan: 'x' } } }]}
+        functionScope={scope as unknown as FunctionScope}
+        driftByInstance={{ i1: { missing: 3, unrecognized: 1 } }}
+        onChange={onChange}
+      />,
+    );
+    await user.click(screen.getByTestId('instance-drift-fixup'));
+    const arrCall = onChange.mock.calls.map((c) => c[0]).find((v) => Array.isArray(v));
+    expect(arrCall).toBeTruthy();
+    const kwargs = (arrCall as FunctionInstance[])[0].call.kwargs;
+    expect(kwargs).toEqual({ amount: 100, flag: false, note: '' }); // default 优先，无 default 补类型缺省；orphan 清除
+  });
+
+  it('cf-5 切函数智能保留：同名同类型参数保留', async () => {
+    const user = userEvent.setup();
+    const scope = {
+      mode: 'scoped',
+      catalogProvided: true,
+      functions: [
+        {
+          name: 'fn_a',
+          parameters: { type: 'object', properties: { amount: { type: 'number' }, tier: { type: 'string' } } },
+        },
+        {
+          name: 'fn_b',
+          parameters: { type: 'object', properties: { amount: { type: 'number' }, note: { type: 'string' } } },
+        },
+      ],
+    };
+    const onChange = vi.fn();
+    render(
+      <InstanceEditor
+        instances={[{ id: 'i1', key: 'out_1', call: { $call: 'fn_a', kwargs: { amount: 42, tier: 'GOLD' } } }]}
+        functionScope={scope as unknown as FunctionScope}
+        onChange={onChange}
+      />,
+    );
+    // 打开 Function 下拉并选 fn_b（select-trigger 定位与既有用例同款）
+    const fnTrigger = (screen.getByText('Function').closest('.grid') as HTMLElement).querySelector(
+      '[data-slot="select-trigger"]',
+    ) as HTMLElement;
+    await user.click(fnTrigger);
+    const option = [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent?.includes('fn_b'));
+    expect(option).toBeTruthy();
+    await user.click(option!);
+    const nextCall = (onChange.mock.calls[0][0][0] as FunctionInstance).call;
+    expect(nextCall.$call).toBe('fn_b');
+    expect(nextCall.kwargs).toEqual({ amount: 42 }); // 同名同类型保留，tier 丢弃
+    expect(screen.getByTestId('instance-reset-hint').textContent).toContain('1');
   });
 });
