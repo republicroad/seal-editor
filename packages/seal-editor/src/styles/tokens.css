@@ -15,6 +15,11 @@
 
 /* ── ISLAND scope ──────────────────────────────────────────────────────── */
 .seal-root {
+  /* portal 锚定基准（floating-ui absolute 契约）：浮层 portal 挂岛后，
+     offsetParent 必须恒为岛根——否则宿主布局的 positioned/transformed
+     祖先会让下拉/浮层坐标错位（verdict 函数下拉远飘实证 2026-12-09）。
+     relative + z-auto 不建层叠上下文，z 阶梯不受影响。 */
+  position: relative;
   --radius: 0.5rem;
 
   --background: var(--seal-color-bg-layout, #f5f5f5);

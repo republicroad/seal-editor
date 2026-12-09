@@ -50,3 +50,14 @@ describe('JdmConfigProvider chrome 门（2.1.0 主题透传口）', () => {
     island.remove();
   });
 });
+
+describe('岛根 portal 锚定基准（floating-ui absolute 契约）', () => {
+  it('.seal-root 为 positioned（relative）——浮层 portal 挂岛后 offsetParent 恒为岛根', async () => {
+    // css 文件 jsdom 不解析——直接断言 tokens.css 源文本含声明（回归钉：
+    // 防止 .seal-root 的 position: relative 被误删，宿主布局祖先会让浮层错位）
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(process.cwd(), 'src', 'styles', 'tokens.css'), 'utf-8');
+    expect(css).toMatch(/\.seal-root \{[^}]*position:\s*relative/s);
+  });
+});
