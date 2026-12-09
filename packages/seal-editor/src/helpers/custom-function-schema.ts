@@ -1,33 +1,108 @@
 import { smartSplit } from './utility';
 
+/**
+ * 宿主算子目录契约（verdict 提案 O1，2026-12-09）：cf 面板目录化数据源。
+ * 与 customNodes 的关系——同端点异形态不可混用：customNodes = 节点 spec
+ * （含 renderTab/generateNode 渲染职责）；customFunctions = 纯算子目录
+ * （本形态，Function 节点按 kind 命中 name 收敛算子集）。
+ */
+export interface CustomFunctionTool {
+  /** 算子名（Function 节点 $call 的值） */
+  name: string;
+  /** 归属命名空间（normalizeFunctionDefinition 展平注入；宿主原始形态可自带） */
+  namespace?: string;
+  title?: string;
+  type?: string;
+  description?: string;
+  /** JSON Schema——提供后 cf 面板参数表单自动生成（PARAMETERS 区） */
+  parameters?: {
+    properties?: Record<string, { type?: string; description?: string; default?: unknown; [k: string]: unknown }>;
+    required?: string[];
+    [k: string]: unknown;
+  };
+  /** 返回值 schema——上游引用 chips 字段清单的静态源 */
+  returns?: Record<string, unknown>;
+  /** 宿主扩展字段透传（normalizeFunctionDefinition 展开原样保留） */
+  [key: string]: unknown;
+}
+
+/** 命名空间容器条目（kind 命中单元） */
+export interface CustomFunctionNamespace {
+  /** 命名空间名（集合容器节点的 kind 值） */
+  name: string;
+  title?: string;
+  description?: string;
+  /** 算子清单——条目缺 tools 且自身非函数 → 贡献 0 条（dev 模式告警，见 normalizeCustomFunctions） */
+  tools: CustomFunctionTool[];
+  /** 宿主扩展字段透传 */
+  [key: string]: unknown;
+}
+
+/** 展平后的算子定义（normalizeFunctionDefinition 注入 namespace） */
+export type CustomFunctionDefinition = CustomFunctionTool & { namespace?: string };
+
 /** 局部 record 守卫（与 request-schema/utils.isRecord 同义；helper 顶层不引子目录模块） */
 const isRecord = (value: unknown): value is Record<string, any> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export const emptyCustomFunctionReturnSchema = {};
 
-export const normalizeFunctionReturns = (returns?: any) => {
+export const normalizeFunctionReturns = (returns?: unknown): Record<string, unknown> => {
   if (!returns || typeof returns !== 'object' || Array.isArray(returns)) {
     return emptyCustomFunctionReturnSchema;
   }
 
-  return returns;
+  return returns as Record<string, unknown>;
 };
 
-export const normalizeFunctionDefinition = (func: any, namespace?: string) => ({
+export const normalizeFunctionDefinition = (
+  func: CustomFunctionTool,
+  namespace?: string,
+): CustomFunctionDefinition => ({
   ...func,
   namespace: func?.namespace ?? namespace,
   returns: normalizeFunctionReturns(func?.returns),
 });
 
-export const normalizeCustomFunctions = (customFunctions?: any): any[] => {
+/** dev 告警一次性去重（同归因只警一次；prod 静默） */
+const catalogWarned = new Set<string>();
+const warnCatalogOnce = (key: string, message: string) => {
+  if (catalogWarned.has(key)) return;
+  catalogWarned.add(key);
+  if (import.meta.env?.DEV) console.warn(`[seal-editor] ${message}`);
+};
+
+export const normalizeCustomFunctions = (customFunctions?: CustomFunctionNamespace[]): CustomFunctionDefinition[] => {
   if (!Array.isArray(customFunctions)) {
     return [];
   }
 
-  return customFunctions.flatMap((item: any) => {
+  // verdict 提案 O3（形态告警）：条目缺 tools 且自身非函数 → 贡献 0 条曾是静默坑
+  // （宿主把 customNodes 条目形态误传，面板空态无归因）。dev 模式一次性区分。
+  for (const item of customFunctions) {
+    if (!item || typeof item !== 'object') continue;
+    const key = String(item.name ?? '<unnamed>');
+    if (!Array.isArray(item.tools)) {
+      if (item.name && !isRecord(item.parameters)) {
+        warnCatalogOnce(
+          'missing-tools:' + key,
+          'customFunctions entry "' +
+            key +
+            '" has no tools array — it contributes 0 functions. ' +
+            'Expected { name, tools: [...] } (namespace catalog), not a bare function spec.',
+        );
+      } else if (!item.name) {
+        warnCatalogOnce(
+          'missing-name',
+          'customFunctions entry has neither tools nor name — it contributes 0 functions.',
+        );
+      }
+    }
+  }
+
+  return customFunctions.flatMap((item: CustomFunctionNamespace) => {
     if (Array.isArray(item?.tools)) {
-      return item.tools.map((tool: any) => normalizeFunctionDefinition(tool, item?.name));
+      return item.tools.map((tool: CustomFunctionTool) => normalizeFunctionDefinition(tool, item?.name));
     }
 
     return item?.name ? [normalizeFunctionDefinition(item)] : [];
@@ -99,7 +174,10 @@ export const legacyValueToNamedCall = (
   return { $call: fnName, kwargs };
 };
 
-export const findCustomFunctionDefinition = (customFunctions: any[], functionName?: string | null) => {
+export const findCustomFunctionDefinition = (
+  customFunctions: CustomFunctionNamespace[],
+  functionName?: string | null,
+) => {
   if (!functionName) {
     return undefined;
   }
@@ -113,7 +191,9 @@ export type FunctionScopeMode = 'scoped' | 'legacy' | 'free';
 
 export type FunctionScope = {
   mode: FunctionScopeMode;
-  functions: any[];
+  functions: CustomFunctionDefinition[];
+  /** verdict 提案 O4：目录 prop 是否提供（undefined=未传）——空态文案归因用 */
+  catalogProvided?: boolean;
   /**
    * 孤儿容器标记：kind 有容器语义（非空、非 UDF）但目录中无对应命名空间——
    * 命名空间被租户过滤/下线的旧图降级。mode 恒为 free（不白块），调用方据此
@@ -126,25 +206,51 @@ export type FunctionScope = {
  * kind 约定（单 token）：'UDF' → legacy(自由全函数)；namespace 名(集合容器节点) → scoped；其余 → free(现状行为)。
  * schema 函数一律落在 ns 容器内，不存在独立的函数名 kind。
  */
-export const resolveFunctionScope = (kind?: string | null, customFunctions?: any): FunctionScope => {
+export const resolveFunctionScope = (
+  kind?: string | null,
+  customFunctions?: CustomFunctionNamespace[],
+): FunctionScope => {
+  const catalogProvided = customFunctions !== undefined;
   const namespaces = Array.isArray(customFunctions) ? customFunctions.filter(Boolean) : [];
+
+  // verdict 提案 O3：三空态归因（未传 / 空数组 / 条目缺 tools——条目级在 normalizeCustomFunctions）
+  if (catalogProvided && !Array.isArray(customFunctions)) {
+    warnCatalogOnce('catalog-not-array', 'customFunctions prop is not an array — cf panel will show no functions.');
+  } else if (catalogProvided && Array.isArray(customFunctions) && customFunctions.length === 0) {
+    warnCatalogOnce('catalog-empty', 'customFunctions prop is an empty array — cf panel will show no functions.');
+  }
+
   const allFunctions = normalizeCustomFunctions(namespaces);
 
   if (!kind) {
-    return { mode: 'free', functions: allFunctions };
+    return { mode: 'free', functions: allFunctions, catalogProvided };
   }
 
   if (kind === LEGACY_CUSTOM_FUNCTION_KIND) {
-    return { mode: 'legacy', functions: allFunctions };
+    return { mode: 'legacy', functions: allFunctions, catalogProvided };
   }
 
-  const namespaceContainer = namespaces.find((ns: any) => ns?.name === kind);
+  const namespaceContainer = namespaces.find((ns: CustomFunctionNamespace) => ns?.name === kind);
   if (namespaceContainer) {
-    return { mode: 'scoped', functions: normalizeCustomFunctions([namespaceContainer]) };
+    return { mode: 'scoped', functions: normalizeCustomFunctions([namespaceContainer]), catalogProvided };
   }
 
-  return { mode: 'free', functions: allFunctions, orphanKind: kind };
+  return { mode: 'free', functions: allFunctions, orphanKind: kind, catalogProvided };
 };
+
+/**
+ * verdict 提案 O5（派生助手）：宿主从 schema 端点原始返回直接构造合法目录——
+ * 裁剪 name 非法的 namespace / tools 条目（原始返回可能含非目录字段）。
+ * 原始形态本就合法时可直传，无需本助手。
+ */
+export const customFunctionsFromNamespaces = (namespaces: CustomFunctionNamespace[]): CustomFunctionNamespace[] =>
+  (Array.isArray(namespaces) ? namespaces : [])
+    .filter((ns): ns is CustomFunctionNamespace => !!ns && typeof ns?.name === 'string')
+    .map((ns) => ({
+      ...ns,
+      name: ns.name,
+      tools: Array.isArray(ns.tools) ? ns.tools.filter((tool) => !!tool && typeof tool?.name === 'string') : [],
+    }));
 
 /**
  * @deprecated 位置数组种子产出器（ADR-015 前形态）——规范形写路径下零消费方，

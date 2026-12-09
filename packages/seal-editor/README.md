@@ -83,6 +83,45 @@ The bundled `CustomFunctionTable` gives custom nodes a full expression
 spreadsheet out of the box. `DecisionGraph` accepts `userResolver` and
 `customFunctions` props.
 
+## Host catalogs: customNodes vs customFunctions
+
+Both props often come from the **same schema endpoint**, but their entry
+shapes are different and **not interchangeable**:
+
+|                | `customNodes`                                                           | `customFunctions`                                                                            |
+| -------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Purpose        | Node specs (render duties: `renderTab` / `renderNode` / `generateNode`) | Pure operator catalog (drives the Function node's `cf` panel)                                |
+| Entry shape    | Node spec objects (kind, render callbacks, …)                           | `{ name, title?, description?, tools: [{ name, parameters?, returns?, description? }] }`     |
+| Consumed by    | Graph registry / tab rendering                                          | Function instance editor (function dropdown + parameter form)                                |
+| Typical source | `/v1/workspaces/:ws/custom-nodes/schema` (needs node-spec shaping)      | Same endpoint (namespace entries pass through as-is, or use `customFunctionsFromNamespaces`) |
+
+```tsx
+<DecisionGraph
+  customNodes={nodeSpecs /* shaped for rendering */}
+  customFunctions={[
+    {
+      name: 'velocity',
+      title: 'velocity',
+      description: '',
+      tools: [
+        {
+          name: 'velocity_record',
+          type: 'function',
+          description: 'Record a velocity window',
+          parameters: { type: 'object', properties: {/* … */}, required: ['window'] },
+          returns: { type: 'object' },
+        },
+      ],
+    },
+  ]}
+/>
+```
+
+Passing `customNodes` entries to `customFunctions` (or vice versa) yields an
+empty panel with no runtime warning — entries without `tools` contribute zero
+functions. In dev mode the kernel warns and distinguishes the three empty
+states (prop missing / empty array / entries missing `tools`).
+
 ## Self-hosting Monaco Editor
 
 Monaco is a peer dependency — hosts install it explicitly and register its

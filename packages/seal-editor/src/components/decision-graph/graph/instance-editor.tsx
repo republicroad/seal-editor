@@ -2,6 +2,7 @@ import { PlusSquareOutlined, UnorderedListOutlined } from '#icons';
 import { Alert, AlertTitle } from '#reui/alert';
 import { Empty, EmptyContent, EmptyMedia, EmptyTitle } from '#reui/empty';
 import clsx from 'clsx';
+import { CopyIcon } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 
 import type { FunctionScope, InstanceSchedule } from '../../../helpers/custom-function-schema';
@@ -107,6 +108,29 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
     if (selectedId === id) {
       setSelectedId(next[0]?.id ?? null);
     }
+  };
+
+  /** verdict 批 1 cf-7：实例复制——深拷贝 kwargs/dependsOn，key 自动去重后缀，选中新副本 */
+  const duplicateInstance = (id: string) => {
+    const inst = instances.find((item) => item.id === id);
+    if (!inst || disabled) return;
+    const taken = new Set(instances.map((item) => item.key));
+    const baseKey = `${inst.key || 'instance'}-copy`;
+    let key = baseKey;
+    let n = 2;
+    while (taken.has(key)) {
+      key = `${baseKey}-${n++}`;
+    }
+    const next: FunctionInstance = {
+      ...inst,
+      id: crypto.randomUUID(),
+      key,
+      call: { ...inst.call, kwargs: { ...inst.call.kwargs } },
+      dependsOn: inst.dependsOn ? [...inst.dependsOn] : undefined,
+    };
+    const idx = instances.findIndex((item) => item.id === id);
+    onChange([...instances.slice(0, idx + 1), next, ...instances.slice(idx + 1)]);
+    setSelectedId(next.id);
   };
 
   const selectedFn = selected ? functions.find((f: any) => f.name === selected.call.$call) : undefined;
@@ -317,18 +341,33 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                     </Tooltip>
                   )}
                   {!disabled && (
-                    <button
-                      type='button'
-                      className='shrink-0 text-[10px] opacity-0 transition-opacity hover:opacity-100 focus:opacity-100 group-hover:opacity-60'
-                      aria-label='remove'
-                      data-testid='instance-remove'
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeInstance(inst.id);
-                      }}
-                    >
-                      ✕
-                    </button>
+                    <>
+                      <button
+                        type='button'
+                        className='shrink-0 opacity-0 transition-opacity hover:opacity-100 focus:opacity-100 group-hover:opacity-60'
+                        aria-label={t('cf.duplicateInstance')}
+                        title={t('cf.duplicateInstance')}
+                        data-testid='instance-duplicate'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          duplicateInstance(inst.id);
+                        }}
+                      >
+                        <CopyIcon className='size-3' />
+                      </button>
+                      <button
+                        type='button'
+                        className='shrink-0 text-[10px] opacity-0 transition-opacity hover:opacity-100 focus:opacity-100 group-hover:opacity-60'
+                        aria-label='remove'
+                        data-testid='instance-remove'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeInstance(inst.id);
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
@@ -367,7 +406,11 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                   data-testid='instance-fn-missing'
                   className='pl-[122px] text-[11px] text-amber-700 dark:text-amber-400'
                 >
-                  {functions.length === 0 ? t('cf.noFunctionsInScope') : t('cf.unknownFunction')}
+                  {functions.length === 0
+                    ? functionScope.catalogProvided
+                      ? t('cf.catalogEmptyMisconfigured')
+                      : t('cf.noFunctionsInScope')
+                    : t('cf.unknownFunction')}
                 </Typography.Text>
               )}
               {orphanKind && (
@@ -535,7 +578,7 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                 </div>
                 <div className='flex flex-col gap-2.5'>
                   {paramNames.map((name) => {
-                    const paramDef = selectedFn.parameters?.properties?.[name];
+                    const paramDef = selectedFn?.parameters?.properties?.[name];
                     const paramType = typeof paramDef?.type === 'string' ? paramDef.type : 'string';
                     const typed: TypedValue = coerceToTypedValue(selected.call.kwargs[name]);
 

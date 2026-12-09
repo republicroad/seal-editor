@@ -1,11 +1,15 @@
 import { describe, expect, it, test } from 'vitest';
 
+import type {
+  CustomFunctionNamespace,
+  CustomFunctionTool} from '../custom-function-schema';
 import {
   buildDefaultFunctionExpression,
   buildInstanceViews,
   computeFunctionArgsDrift,
   computeInstanceDependencyDrift,
   computeInstanceSchedule,
+  customFunctionsFromNamespaces,
   findDollarFormRows,
   healExpressionsForScope,
   legacyValueToNamedCall,
@@ -13,7 +17,7 @@ import {
   resolveFunctionScope,
 } from '../custom-function-schema';
 
-const namespaces = [
+const namespaces: CustomFunctionNamespace[] = [
   {
     name: 'debug',
     title: 'debug',
@@ -412,5 +416,29 @@ describe('dependsOn 往返保真（实例视图 ↔ tab 写形态，防视图重
   it('无声明的行视图不产生 dependsOn 键', () => {
     const views = buildInstanceViews([{ id: 'i1', key: 'r1', type: 'function', value: { $call: 'fn', kwargs: {} } }]);
     expect('dependsOn' in (views[0] ?? {})).toBe(false);
+  });
+});
+
+describe('customFunctionsFromNamespaces（O5 派生助手）', () => {
+  it('裁剪 name 非法的 namespace / tools 条目，合法条目原样透传', () => {
+    const result = customFunctionsFromNamespaces([
+      { name: 'velocity', tools: [{ name: 'velocity_record' }, { nope: true } as unknown as CustomFunctionTool] },
+      { nope: true } as unknown as CustomFunctionNamespace,
+      { name: 'empty-tools', tools: 'not-array' as unknown as CustomFunctionTool[] },
+    ]);
+    expect(result).toHaveLength(2);
+    expect(result[0].name).toBe('velocity');
+    expect(result[0].tools.map((tool) => tool.name)).toEqual(['velocity_record']);
+    // name 合法但 tools 非数组 → 条目保留、tools 归一空数组（空算子集是合法 namespace）
+    expect(result[1]).toEqual({ name: 'empty-tools', tools: [] });
+  });
+});
+
+describe('catalogProvided（O4 空态归因信号）', () => {
+  it('未传 = false；空数组 = true（functions 空）', () => {
+    expect(resolveFunctionScope('scoreboard').catalogProvided).toBe(false);
+    const scope = resolveFunctionScope('scoreboard', []);
+    expect(scope.catalogProvided).toBe(true);
+    expect(scope.functions).toEqual([]);
   });
 });

@@ -432,6 +432,8 @@ export const zhCN: Record<string, string> = {
   'cf.result': '返回值',
   'cf.lastRunHint': '上次仿真结果，图变更后重新运行以刷新',
   'cf.noFunctionsInScope': '作用域内无函数——宿主需提供函数目录（customFunctions/schema）',
+  'cf.catalogEmptyMisconfigured': '函数目录为空或条目形态错误——请检查 customFunctions（每条需 { name, tools: [...] }）',
+  'cf.duplicateInstance': '复制实例',
   'cf.orphanScopeHint': '原命名空间已下线（{{kind}}），当前可选全部函数',
   'cf.field': '字段',
   'cf.fieldInsert': '插入字段路径',

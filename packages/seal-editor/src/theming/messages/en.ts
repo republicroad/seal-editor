@@ -452,6 +452,9 @@ export const en = {
   'cf.result': 'Result',
   'cf.lastRunHint': 'From the last simulation run — re-run after edits to refresh',
   'cf.noFunctionsInScope': 'No functions in scope — host must provide a function catalog (customFunctions/schema)',
+  'cf.catalogEmptyMisconfigured':
+    'Function catalog is empty or malformed — check the customFunctions entries (each needs { name, tools: [...] })',
+  'cf.duplicateInstance': 'Duplicate instance',
   'cf.orphanScopeHint': 'Original namespace offline ({{kind}}) — all functions are selectable',
   'cf.field': 'Field',
   'cf.fieldInsert': 'Insert field path',

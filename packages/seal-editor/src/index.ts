@@ -15,3 +15,4 @@ export { useNodeType } from './helpers/node-type';
 export { usePersistentState } from './helpers/use-persistent-state';
 export { ensureWasmLoaded, useWasmReady } from './helpers/wasm';
 export * from './helpers/schema';
+export * from './helpers/custom-function-schema';

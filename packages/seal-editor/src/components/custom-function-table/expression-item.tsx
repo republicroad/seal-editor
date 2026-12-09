@@ -156,7 +156,7 @@ export const ExpressionItem: React.FC<ExpressionItemProps> = ({
       const properties = funcDef.parameters?.properties ?? {};
       Object.keys(properties).forEach((argName: string) => {
         const v = kwargs[argName];
-        argExprs[argName] = v !== undefined && v !== null ? String(v) : (properties[argName].default ?? '');
+        argExprs[argName] = v !== undefined && v !== null ? String(v) : String(properties[argName].default ?? '');
       });
 
       return { funcmeta: funcDef, arg_exprs: argExprs };
@@ -211,7 +211,7 @@ export const ExpressionItem: React.FC<ExpressionItemProps> = ({
       propertyNames.forEach((argName: string, index: number) => {
         const argValue = args[index];
         argExprs[argName] =
-          argValue !== undefined && argValue !== null ? String(argValue) : (properties[argName].default ?? '');
+          argValue !== undefined && argValue !== null ? String(argValue) : String(properties[argName].default ?? '');
       });
     }
 

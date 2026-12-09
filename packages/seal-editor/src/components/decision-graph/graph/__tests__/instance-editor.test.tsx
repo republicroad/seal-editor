@@ -15,7 +15,7 @@ beforeEach(() => {
   window.HTMLElement.prototype.scrollIntoView = () => {};
 });
 
-const SCOPE = {
+const SCOPE: FunctionScope = {
   mode: 'scoped' as const,
   functions: [
     {
@@ -316,7 +316,7 @@ describe('InstanceEditor（主从编辑器深化）', () => {
   it('工具载荷带 documentationUrl 渲染文档入口（ADR-024 收口）；缺省不渲染', () => {
     const scopeWithDoc = {
       ...SCOPE,
-      functions: SCOPE.functions.map((f: Record<string, unknown>) =>
+      functions: SCOPE.functions.map((f) =>
         f.name === 'fraud_score' ? { ...f, documentationUrl: '/docs/functions/fraud' } : f,
       ),
     };
@@ -372,5 +372,54 @@ describe('InstanceEditor 依赖调度可视化（ADR-015 增补）', () => {
     render(<Harness initialValue={INSTANCES} />);
     expect(screen.queryAllByTestId('instance-layer-badge')).toHaveLength(0);
     expect(screen.queryByTestId('instance-cycle-error')).toBeNull();
+  });
+});
+
+describe('InstanceEditor duplicate（批 1 cf-7）', () => {
+  it('复制实例：key 自动去重后缀 + kwargs/dependsOn 继承 + 选中新副本', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { container } = render(
+      <InstanceEditor
+        instances={[
+          { id: 'i1', key: 'out_1', call: { $call: 'fraud_score', kwargs: { amount: 99 } }, dependsOn: ['out_0'] },
+          { id: 'i2', key: 'out_2', call: { $call: 'fraud_score', kwargs: {} } },
+        ]}
+        functionScope={SCOPE}
+        onChange={onChange}
+      />,
+    );
+    // hover 第一行后点复制钮
+    const row = container.querySelector('[data-id="i1"]')!;
+    await user.hover(row);
+    const btn = within(row as HTMLElement).getByTestId('instance-duplicate');
+    await user.click(btn);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const next = onChange.mock.calls[0][0] as FunctionInstance[];
+    expect(next).toHaveLength(3);
+    expect(next[1].key).toBe('out_1-copy');
+    expect(next[1].call.kwargs).toEqual({ amount: 99 });
+    expect(next[1].dependsOn).toEqual(['out_0']);
+    expect(next[1].id).not.toBe('i1');
+  });
+
+  it('key 冲突时后缀递增（-copy-2）', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { container } = render(
+      <InstanceEditor
+        instances={[
+          { id: 'i1', key: 'out_1-copy', call: { $call: 'fraud_score', kwargs: {} } },
+          { id: 'i2', key: 'out_1', call: { $call: 'fraud_score', kwargs: {} } },
+        ]}
+        functionScope={SCOPE}
+        onChange={onChange}
+      />,
+    );
+    const row = container.querySelector('[data-id="i2"]')!;
+    await user.hover(row);
+    await user.click(within(row as HTMLElement).getByTestId('instance-duplicate'));
+    const next = onChange.mock.calls[0][0] as FunctionInstance[];
+    expect(next[2].key).toBe('out_1-copy-2');
   });
 });
