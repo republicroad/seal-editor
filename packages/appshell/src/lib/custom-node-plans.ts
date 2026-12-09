@@ -1,4 +1,4 @@
-import type { CustomFunctionTool, CustomNodeConfig, CustomNodeNamespace } from './custom-node-types';
+import type { CatalogFunctionTool, CustomNodeConfig, CustomNodeNamespace } from './custom-node-types';
 
 export const uid = (): string =>
   typeof globalThis.crypto?.randomUUID === 'function'
@@ -28,7 +28,7 @@ export type CustomNodePlan = {
   group: string;
   shortDescription?: string;
   /** 命名空间工具集：存在时节点挂 schema 感知编辑面板（函数下拉 + 位置参数） */
-  tools?: CustomFunctionTool[];
+  tools?: CatalogFunctionTool[];
   /** L6（ADR-008）：面板搜索附加关键词——容器内部工具的 name/title/描述首行，命中时高亮词条 */
   searchKeywords?: string[];
   /** ADR-009：pack 元数据透传（目录 origin 徽标） */

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
 import type { CatalogFilter } from '../../hooks/useCustomNodes';
-import { type CustomFunctionTool, type CustomNodeNamespace } from '../../lib/custom-node-types';
+import { type CatalogFunctionTool, type CustomNodeNamespace } from '../../lib/custom-node-types';
 import PlayCircleIcon from '../../reui/icons/animated/outline/play-circle';
 import PlusCircleIcon from '../../reui/icons/animated/outline/plus-circle';
 import { Badge } from '../ui/badge';
@@ -22,9 +22,9 @@ export const FunctionCatalog: React.FC<{
   schema: CustomNodeNamespace[] | null;
   open: boolean;
   onClose: () => void;
-  onInsert: (tool: CustomFunctionTool) => void;
+  onInsert: (tool: CatalogFunctionTool) => void;
   /** 批 2（A3）：送入 REPL 试运行 */
-  onTry?: (tool: CustomFunctionTool) => void;
+  onTry?: (tool: CatalogFunctionTool) => void;
   /** ADR-010：目录面过滤谓词（体验层） */
   filter?: CatalogFilter;
 }> = ({ schema, open, onClose, onInsert, onTry, filter }) => {

@@ -4,7 +4,7 @@ import { cryptoNode } from '../components/custom-node/crypto-node';
 import { currentDateNode } from '../components/custom-node/current-date-node';
 import { httpRequestNode } from '../components/custom-node/http-request-node';
 import { queryListNode } from '../components/custom-node/query-list-node';
-import type { CustomFunctionTool, CustomNodeNamespace } from './custom-node-types';
+import type { CatalogFunctionTool, CustomNodeNamespace } from './custom-node-types';
 
 /*
  * 专用函数注册表（docs/design/dedicated-node-registry-design.md，轨道 B Phase 2）。
@@ -23,12 +23,12 @@ export type DedicatedFunctionRegistration = {
   functionName: string;
   /** 能力校验 + 优先级：校验载荷工具形状是否与本专用节点匹配，返回 rank；
    *  返回 0 = 失配（工具回落通用容器）。最高分胜出，注册期同分报错。 */
-  tester: (tool: CustomFunctionTool) => number;
+  tester: (tool: CatalogFunctionTool) => number;
   /** 本注册提供的专用节点（现四静态节点迁移至此） */
   node: CustomNodeSpecification<object, any>;
 };
 
-const hasProps = (tool: CustomFunctionTool, names: string[]): boolean => {
+const hasProps = (tool: CatalogFunctionTool, names: string[]): boolean => {
   const props = tool.parameters?.properties ?? {};
   return names.every((n) => n in props);
 };

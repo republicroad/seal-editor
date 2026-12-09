@@ -30,7 +30,7 @@ export interface JsonSchema {
   [key: string]: unknown;
 }
 
-export interface CustomFunctionTool {
+export interface CatalogFunctionTool {
   name: string;
   title: string;
   type: 'function';
@@ -63,7 +63,7 @@ export interface CustomNodeNamespace {
   title: string;
   name: string;
   description?: string;
-  tools: CustomFunctionTool[];
+  tools: CatalogFunctionTool[];
   /** ADR-009 #1/#2：pack 元数据（zen-udf 0.9.0 setPackMeta → 视图透传；parse 形状守卫天然兼容）。
    *  缺省 = 无徽标（向后兼容旧载荷）。 */
   meta?: UdfPackMeta;

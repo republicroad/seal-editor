@@ -2,14 +2,14 @@
 // 注册表导入四专用节点 → 内核 spec 链自 monaco loader 触碰 self（BP-09 约定）
 import { describe, expect, test } from 'vitest';
 
-import type { CustomFunctionTool, CustomNodeNamespace } from '../custom-node-types';
+import type { CatalogFunctionTool, CustomNodeNamespace } from '../custom-node-types';
 import {
   dedicatedFunctionRegistry,
   dedupeByDedicatedRegistry,
   unsupportedDedicatedNodes,
 } from '../dedicated-node-registry';
 
-const tool = (name: string, props: string[] = []): CustomFunctionTool =>
+const tool = (name: string, props: string[] = []): CatalogFunctionTool =>
   ({
     name,
     title: name,
@@ -18,9 +18,9 @@ const tool = (name: string, props: string[] = []): CustomFunctionTool =>
     returns: { type: 'object' },
     namespace: name,
     kind: name,
-  }) as CustomFunctionTool;
+  }) as CatalogFunctionTool;
 
-const ns = (name: string, tools: CustomFunctionTool[]): CustomNodeNamespace =>
+const ns = (name: string, tools: CatalogFunctionTool[]): CustomNodeNamespace =>
   ({ type: 'namespace', name, title: name, tools }) as CustomNodeNamespace;
 
 describe('dedicatedFunctionRegistry（轨道 B M5：去硬编码接管）', () => {

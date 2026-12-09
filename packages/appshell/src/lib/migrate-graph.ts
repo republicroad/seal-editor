@@ -1,4 +1,4 @@
-import type { CustomFunctionTool, CustomNodeNamespace } from './custom-node-types';
+import type { CatalogFunctionTool, CustomNodeNamespace } from './custom-node-types';
 
 /*
  * 版本迁移器（docs/design/dedicated-node-registry-design.md §5，实践 6 落地）。
@@ -57,8 +57,8 @@ const compareVersions = (a: string, b: string): number => {
   return 0;
 };
 
-const toolsByName = (schema: CustomNodeNamespace[] | undefined): Map<string, CustomFunctionTool> => {
-  const map = new Map<string, CustomFunctionTool>();
+const toolsByName = (schema: CustomNodeNamespace[] | undefined): Map<string, CatalogFunctionTool> => {
+  const map = new Map<string, CatalogFunctionTool>();
   for (const ns of schema ?? []) {
     for (const tool of ns.tools ?? []) {
       map.set(tool.name, tool);
