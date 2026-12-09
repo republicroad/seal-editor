@@ -190,8 +190,8 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
           .map((k) => `${k}: ${typeof props[k]?.type === 'string' ? props[k].type : 'string'}`)
           .join(', ');
         return (
-          <div className='flex min-w-0 flex-col py-0.5'>
-            <span className='font-mono text-xs'>
+          <div className='flex min-w-0 max-w-[420px] flex-col py-0.5'>
+            <span className='truncate font-mono text-xs'>
               {String(data.value)}
               {sig ? `(${sig})` : '()'}
             </span>
