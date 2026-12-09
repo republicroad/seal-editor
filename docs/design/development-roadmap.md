@@ -145,9 +145,16 @@ verdict 契约提案（O1-O5）+ cf 面板优化全件 + 用户新增两项（�
     上游 Tool.returns schema 字段（没跑过也能列，来源标注）；分组按**拓扑序**排列
     （上游组在前，数据流顺序补齐）；手输 literal 仍为默认路径
   - reference/expression 自定义输入留参数区（面板只管 literal 快填 + 一键引用）
-  - 执行域=依赖闭包子图：selected + 递归 dependsOn 上游实例 + inputNode，编辑器侧
-    组装临时 model 交现有 executeSimulate——零引擎改动；实施首日先勘子图构造
-    （闭包抽取 + 节点 spec 完备性）
+  - **【12-09 勘定修正】实例流水线是节点内拓扑**（Function 容器节点 content 内的
+    expressions 实例链，ADR-015 分层执行在节点内）——「跨节点子图组装」原方案不成立；
+    **v1 降级落法**：Run instance = 全图 executeSimulate（examples[0] 输入）+ 结果按
+    实例 key 过滤聚焦回显（免开 simulator 面板）+ 前置校验（本实例+dependsOn 链缺参
+    枚举禁跑）；**子链截断执行挂引擎勘定后置**（节点内实例子链的截断执行语义需
+    引擎/执行边界支持，非编辑器侧可组装）
+  - 实施通道已勘定：runInstanceHandler 沿 customFunctions 同款 prop 链下传
+    （DecisionGraph props → Wrapper → TabContents → CustomFunctionTable）；
+    appshell skinned 层派生适配（simulateHandler 在场时自动剥 .simulation，
+    fixturesRunner 派生先例）
   - 变量赋值四类：①literal 用已填值；②reference/expression 引用上游实例 → 闭包内
     上游先跑（拓扑序）输出注入作用域；③引用图输入字段 → simulator 上下文
     （resolveSimulatorInput 复用直跑机制）；④必填缺失 → 前置校验禁跑 + 红显引导
