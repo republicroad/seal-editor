@@ -84,6 +84,16 @@
 > 产出纯 JSON 树不编译，编译到引擎输入属宿主语义。注意 `onQueryChange` 会出
 > 未完成规则（空 operator / undefined value），编译前须跳过。触发条件 = 决定把规则
 > 语义编译到引擎输入时，与 sheet-17/18 形态一同重启评估。
+>
+> **11-25 二次快扫（data-grid-advanced 13 新 block 深挖，总量与快照持平零新增）**：
+> 13 个多为展示型 KPI 报表网格（heatmap/sparkline/bullet/dot matrix），与 dt 编辑语义
+> 无交叠，11-04「dt 命中统计可视化形态参照」判定维持；两处弱参照补记（均触发制）：
+> **advanced-7** Fourplex Pro Forma 的 **range paste 直写输入**（粘贴范围直接写单元格
+> 输入——dt 已有 Excel 整表粘贴导入，单元格级 range paste 未有）；**advanced-1/5**
+> 的 **bulk undo toast / in-cell quick-update with undo**（dt 走 pushUndo 栈无操作后
+> toast 反馈；blur-commit 已立法迁移无增益，仅 toast 形态弱参照）。模板 21 / examples
+> 1265 维持 11-25 复查结论（Flowly App 整页站不适用；examples 为组件用例聚合，
+> 组件判定已覆盖不单扫）。
 
 ### 新组件判定（6 项）
 

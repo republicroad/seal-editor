@@ -96,19 +96,95 @@ Integration/DefaultHeaderNavbar5）。reui-optimization-backlog.md 2026-11-04 �
 （flow 零更新；+20 blocks=chart-34 运行胶囊条带 / gantt-3 Agent Playbook /
 navbar-5 三处形态参照入册）同车待提交。
 
+### customFunctions 特性族三批规划（2026-12-09 用户全项裁断：O1-O5 + cf 全件 + 实例复制 + 单实例试跑）
+
+verdict 契约提案（O1-O5）+ cf 面板优化全件 + 用户新增两项（实例复制/单实例试跑），
+总 ~3.5-4 天超单批纪律——拆三批连发（semver 随批即发，kernel 单包）：
+
+#### 批 1 · 2.4.0 契约防坑 + 实例管理（~1 天）
+
+- **O1 类型化**：custom-function-schema.ts 导出 `CustomFunctionNamespace` /
+  `CustomFunctionTool`（name + tools[]，tool 含 parameters/returns/description），
+  替换三处 any；barrel 导出；d.ts 注明与 customNodes 的关系（同端点异形态不可混用——
+  verdict 踩坑点）
+- **O2 文档**：README「Host catalogs」节（对照表 + 正确形态 JSON + 踩坑提示）
+- **O3 形态告警**：resolveFunctionScope 入口——条目缺 tools 静默贡献 0 条时 dev warn；
+  三种空态归因（prop 未传 / 空数组 / 条目缺 tools）区分
+- **O4 空态文案分离**：InstanceEditor「未提供」vs「已提供但空/形态错」（catalogProvided
+  信号随 scope 下传）
+- **O5 派生助手**：导出 `customFunctionsFromNamespaces(namespaces)`——宿主从 schema
+  端点原始返回直接构造合法目录（verdict 手写映射逻辑可撤）
+- **cf-7 实例复制**：Instances 行 duplicate 钮——深拷贝实例，key 自动去重后缀
+  （`-copy` / `-2`），kwargs 与 dependsOn 继承，选中新副本；key 冲突由 dup 检测兜底
+
+#### 批 2 · 2.5.0 参数值生命周期（~1-1.5 天，主题内聚：红显/预填/修复/保留/预览）
+
+- **cf-1 行级必填红显**：required ∧ 无值 → 参数行红显 + 头部缺参计数
+- **cf-2 schema default 预填**：新增实例按 properties[].default 填充 kwargs
+- **cf-3 签名预览**：函数选项 optionRender 两行（函数名 + 参数类型签名摘要 +
+  description 截断）——批 1 的 Tool 类型供形态
+- **cf-4 drift 一键修复**（用户裁定补值策略）：「按当前签名修复」钮——missing 补
+  default（无 default 补**类型缺省值**：string→''、number→0、boolean→false、
+  object/array→{}），unrecognized 孤儿清除 + 结果提示（走实例更新通道，undo 可回）
+- **cf-5 切函数智能保留**（用户裁定语义）：切函数时**同名参数保留**（同名且同类型才
+  保留，类型变则弃），其余丢弃 + 重置计数提示；替换现状 `kwargs: {}` 全清
+
+#### 批 3 · 2.6.0 单实例试跑 + 函数下拉可搜索（~1.5 天）
+
+- **cf-8 单实例试跑**（n8n "Test step" 形态 + run-gate 补参面板，~1.5 天）：
+  - 入口（run-gate 补参面板形态，2026-12-09 用户裁断）：「Run instance」钮恒可点——
+    闭包无缺值必填直接跑；有缺 → 弹「Run with inputs」补参面板（缺值必填清单跨
+    闭包实例分组：实例 key 组 + 参数名/必填星/类型 Tag + 类型感知 literal 控件
+    [string input/number/boolean 开关/object JSON textarea]），面板内赋值 → Run
+    解锁 → 关面板执行；**持久写入 kwargs**（一个 undo 会话批量回滚，红显联动消退；
+    非临时 override——编辑的是文档）；参数区头部「N missing」徽标双入口弹同面板；
+    cf-1 红显保留作面板外静态提示
+  - **缺参行「从上游引用」chips（2026-12-09 用户问询增补）**：每个缺参行下方列闭包
+    上游输出字段 chips，点击写入 reference 信封（`$.key.field` 动态解析，非快照
+    literal——n8n 数据映射 pill 同构）；字段清单双源=上游实测输出（outputsByKey）/
+    上游 Tool.returns schema 字段（没跑过也能列，来源标注）；分组按**拓扑序**排列
+    （上游组在前，数据流顺序补齐）；手输 literal 仍为默认路径
+  - reference/expression 自定义输入留参数区（面板只管 literal 快填 + 一键引用）
+  - 执行域=依赖闭包子图：selected + 递归 dependsOn 上游实例 + inputNode，编辑器侧
+    组装临时 model 交现有 executeSimulate——零引擎改动；实施首日先勘子图构造
+    （闭包抽取 + 节点 spec 完备性）
+  - 变量赋值四类：①literal 用已填值；②reference/expression 引用上游实例 → 闭包内
+    上游先跑（拓扑序）输出注入作用域；③引用图输入字段 → simulator 上下文
+    （resolveSimulatorInput 复用直跑机制）；④必填缺失 → 前置校验禁跑 + 红显引导
+  - 结果就地回显：复用返回值预览区（加「instance run」来源标记），error 红显
+  - 三层试跑分工：实例快跑（子链验证）/ header Test Run（全图）/ 面板 Run（全图换输入）
+- **cf-6 函数下拉可搜索**：新增 ui combobox 形态（Base UI 无搜索 Select 壳扩展）+
+  primitives Select showSearch 接通——verdict 函数库增长的前置投资
+
+批 3 工作量更新：cf-8 含 run-gate 面板 + 上游引用 chips ~1.75 天（原 ~1 天）+ cf-6 ~0.5 天 ≈ 2.25 天。
+
+缓置余项：无（全项已入批）。verdict 回执随批 1：其 draft → accepted，宿主回归测试加
+「customFunctions 首条目含 name+tools」形态断言。
+
+### 开发批次序列（2026-12-09 排程）
+
+- **批 0 · 2.3.1 patch（立即）**：浮层定位回归修复（.seal-root position:relative——
+  12-09 verdict 函数下拉远飘实证，代码+回归钉已就绪待提交）；docs 三批规划随车
+- **批 1 · 2.4.0 契约防坑 + 实例管理**（~1 天）：O1-O5 + cf-7 实例复制
+- **批 2 · 2.5.0 参数值生命周期**（~1-1.5 天）：cf-1 红显 / cf-2 default 预填 /
+  cf-3 签名预览 / cf-4 drift 修复 / cf-5 切函数智能保留
+- **批 3 · 2.6.0 试跑 + 补参面板 + 搜索**（~2.25 天）：cf-8 单实例试跑（run-gate
+  补参面板 + 上游引用 chips）+ cf-6 可搜索下拉
+- **批 4 · 2.7.0 行级 diff 消费接线**（~0.5 天）：parseUnifiedDiff + getRowStatus
+  铺到节点卡预览（独立特性族，可穿插于批 2/3 之间）
+
+跨批持续：verdict 随版陪跑（每批上架随验证：2.3.1 定位修复立即受益；批 1 cf 契约
+防坑一并验证；2.3.0 defaultHeader / 撤三兜底 / ADR-025 评审三处 → accepted）；
+kb 时间线 10/11/12 月节续写（治理）。
+
 ### 建议下次会话首批
 
-1. verdict 随版接入陪跑（2.3.0 刚上架=新 API 首个真实消费窗口）：宿主升版接
-   defaultHeader（onBack 路由 / onOpenHistory 接其 version-history / Test Run 走
-   其引擎）→ 撤三兜底（高度桥 / 外包 Provider / #app 深空底）→ ADR-025 评审
-   三处回执 → 状态流转 proposed→accepted
-2. dt/expression 行级 diff 预览（探索池唯一已勘定项，~1 天故事先行）——2026-11-25
-   复查修正：渲染能力与数据层均已在架（appshell version-history 的
-   `parseUnifiedDiff`→`<CodeBlock lines>` 双行号行级 diff、dt `getRowStatus`
-   已吃 `_diff.status` 三态、各 specification `getDiffContent` 已出行级元数据），
-   缺的是节点卡预览消费接线；本批零新依赖，按「把既有能力铺到节点卡」重述故事
-3. 触发制观察项：simulator 运行历史深化（chart-34 运行胶囊条带形态参照——
-   verdict 宿主有运行历史诉求时升格）
+1. **批 0 · 2.3.1**（浮层定位修复提交发版——verdict 在等）
+2. **批 1 · 2.4.0**（O1-O5 + cf-7）——verdict 提案回执随批（其 draft → accepted）
+3. 批 2 → 批 3 → 批 4 顺序实施（批 4 = 行级 diff 消费接线，内容见批次序列）
+
+触发制观察项维持：simulator 运行历史深化（chart-34 形态参照——verdict 有运行
+历史诉求时升格）。
 
 ---
 
