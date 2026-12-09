@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.4.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.3.1...@republicroad/seal-editor@2.4.0) (2026-12-09)
+
+customFunctions 特性族批 1（契约防坑 + 实例管理，verdict 提案 upstream-seal-editor-custom-functions-contract.md O1-O5 采纳 + 实例复制）。
+
+### Features
+
+- **cf:** customFunctions 契约类型化（O1）——导出 `CustomFunctionNamespace` / `CustomFunctionTool` / `CustomFunctionDefinition`，替换目录解析三处 `any`；`parameters` 细化为 JSON Schema 形态（properties/required）；d.ts 注明与 customNodes 的关系（同端点异形态不可混用）
+- **cf:** 形态告警（O3 dev warn）——条目缺 tools 静默贡献 0 条曾是集成静默坑（宿主 customNodes 形态误传），dev 模式一次性区分三种空态归因（prop 未传 / 空数组 / 条目缺 tools）
+- **cf:** 空态文案区分（O4）——InstanceEditor「目录未提供」与「已提供但空/形态错」文案分离（`FunctionScope.catalogProvided` 信号）
+- **cf:** `customFunctionsFromNamespaces(namespaces)` 派生助手（O5）——宿主从 schema 端点原始返回直接构造合法目录（裁剪 name 非法条目）
+- **cf:** 实例复制——InstanceEditor 行 hover duplicate 钮：深拷贝 kwargs/dependsOn，key 自动去重后缀（`-copy` / `-copy-2`），选中新副本，key 冲突由重复检测兜底
+
+### Documentation
+
+- README 增「Host catalogs: customNodes vs customFunctions」节（对照表 + 正确形态 JSON + 空态归因说明）
+
 # [2.3.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.3.0...@republicroad/seal-editor@2.3.1) (2026-12-09)
 
 ### Bug Fixes
