@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.5.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.5.0...@republicroad/seal-editor@2.5.1) (2026-12-09)
+
+### Bug Fixes
+
+- **cf:** 函数下拉签名预览撑爆页面——2.5.0 cf-3 的长签名文本把 Select popup 撑到内容宽度，fixed Positioner 无 max-width 约束 → 超视口宽 → 页面横向溢出（左侧 dock 被挤出视口）。修两层：ui/select Popup 加 `max-w-(--available-width)`（结构性，所有 Select 下拉永不超视口）；签名预览容器 max-w-[420px] + 签名行 truncate
+
 # [2.5.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.4.0...@republicroad/seal-editor@2.5.0) (2026-12-09)
 
 customFunctions 特性族批 2（参数值生命周期：红显/预填/签名预览/drift 修复/切函数智能保留——用户全项裁断）。
