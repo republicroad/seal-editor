@@ -293,3 +293,37 @@ describe('SkinnedDecisionGraph defaultHeader', () => {
     expect(header.textContent).not.toContain('Test Run');
   });
 });
+
+describe('SkinnedDecisionGraph locale（2.9.0 汉化通路）', () => {
+  it("locale='zh-CN'：dt 节点卡编辑钮文案落中文（内核 i18n 透传链）", async () => {
+    const graphWithDt = {
+      nodes: [{ id: 'dt-1', type: 'decisionTableNode', position: { x: 0, y: 0 }, name: 'Pricing' }],
+      edges: [],
+    };
+    const { container } = render(
+      <ThemeContextProvider>
+        <SkinnedDecisionGraph value={graphWithDt as never} onChange={vi.fn()} locale='zh-CN' />
+      </ThemeContextProvider>,
+    );
+    await waitFor(() => {
+      const btn = container.querySelector('[data-id="dt-1"]')?.textContent ?? '';
+      if (!btn.includes('编辑决策表')) throw new Error('zh locale not applied to node card');
+    });
+  });
+
+  it("locale 未传：维持 'en' 文案（向后兼容）", async () => {
+    const graphWithDt = {
+      nodes: [{ id: 'dt-1', type: 'decisionTableNode', position: { x: 0, y: 0 }, name: 'Pricing' }],
+      edges: [],
+    };
+    const { container } = render(
+      <ThemeContextProvider>
+        <SkinnedDecisionGraph value={graphWithDt as never} onChange={vi.fn()} />
+      </ThemeContextProvider>,
+    );
+    await waitFor(() => {
+      const btn = container.querySelector('[data-id="dt-1"]')?.textContent ?? '';
+      if (!btn.includes('Edit Table')) throw new Error('expected en default');
+    });
+  });
+});

@@ -99,6 +99,12 @@ export type SkinnedDecisionGraphProps = DecisionGraphProps & {
    * Test Run 主钮 + more 菜单）。opt-in——缺省 false=无槽位时维持裸图（今日行为）；
    * 皮肤/宿主槽位在场时槽位形态优先（ADR-008 L1 不动）。
    */
+  /**
+   * BCP 47 locale tag（如 'zh-CN'）——透传内核 JdmConfigProvider，驱动编辑器
+   * 界面文案（节点面板/属性面板/工具栏/cf 面板）。缺省 undefined → 内核维持
+   * 'en' 现状，向后兼容。
+   */
+  locale?: string;
   defaultHeader?: boolean;
   /** 默认头部：返回导航（无则不渲染 back 钮） */
   onBack?: () => void;
@@ -136,6 +142,7 @@ export const SkinnedDecisionGraph: React.ForwardRefExoticComponent<
     allowedNamespaces,
     extraCommands,
     defaultHeader,
+    locale,
     onBack,
     headerTitle,
     onOpenHistory,
@@ -389,6 +396,7 @@ export const SkinnedDecisionGraph: React.ForwardRefExoticComponent<
   const decisionGraph = (
     <DecisionGraph
       {...restProps}
+      locale={locale}
       theme={{ mode: isDarkTheme ? 'dark' : 'light', token: activeSkin?.tokens }}
       seeds={activeSkin?.seeds}
       allowedNamespaces={allowedNamespaces}
@@ -464,7 +472,7 @@ export const SkinnedDecisionGraph: React.ForwardRefExoticComponent<
   // 的 portal 挂进 kernel 自持岛根——header 本体在岛外，读不到 kernel 内层
   // SealContainerProvider；data-mode 双写同值幂等（与内层同源 isDarkTheme）
   return (
-    <JdmConfigProvider theme={{ mode: isDarkTheme ? 'dark' : 'light' }} chrome={false}>
+    <JdmConfigProvider locale={locale} theme={{ mode: isDarkTheme ? 'dark' : 'light' }} chrome={false}>
       <div className='flex h-full w-full min-h-0 flex-col'>
         {headerNode}
         {body}
