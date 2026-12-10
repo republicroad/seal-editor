@@ -25,13 +25,26 @@ export type DecisionGraphThemeOptions = {
   /** 皮肤种子（2.2.0 / verdict 提案二追加）：随透传进内核作用域，品牌派生在
    *  内层 Provider 完成——宿主免外包 Provider 即得完整皮肤派生（seeds/token） */
   seeds?: ThemeSeeds;
+  /** BCP 47 locale tag（2.9.0 / verdict 汉化通路）：透传内嵌 JdmConfigProvider 驱动
+   *  界面文案；未传 = 'en' 现状。locale 与 theme/seeds 同为内嵌触发条件。 */
+  locale?: string;
 };
 
 export type DecisionGraphRef = GraphRef;
 
 export const DecisionGraph = forwardRef<DecisionGraphRef, DecisionGraphProps & DecisionGraphThemeOptions>(
   (
-    { reactFlowProOptions, tabBarExtraContent, toolbarItems, userResolver, theme, seeds, runInstanceHandler, ...props },
+    {
+      reactFlowProOptions,
+      tabBarExtraContent,
+      toolbarItems,
+      userResolver,
+      theme,
+      seeds,
+      locale,
+      runInstanceHandler,
+      ...props
+    },
     ref,
   ) => {
     // M2 自持岛根（ADR-025）：内核自渲染 .seal-root——宿主不再需要提供岛根
@@ -67,8 +80,8 @@ export const DecisionGraph = forwardRef<DecisionGraphRef, DecisionGraphProps & D
     // JdmConfigProvider（内核节点色彩消费 ThemeModeContext/computeTheme）——
     // 未传=零改动（外层 Provider/装饰器路径照旧）；confirmState 全局单源，
     // 内层 chrome=false 防 ConfirmHost 双挂（3e87c8a7 回归面）
-    return theme || seeds ? (
-      <JdmConfigProvider theme={theme} seeds={seeds} chrome={false}>
+    return theme || seeds || locale ? (
+      <JdmConfigProvider locale={locale} theme={theme} seeds={seeds} chrome={false}>
         {content}
       </JdmConfigProvider>
     ) : (
