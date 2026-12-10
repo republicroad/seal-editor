@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.8.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.7.0...@republicroad/seal-editor@2.8.0) (2026-12-10)
+
+批 4：决策表/表达式节点卡行级 diff 徽标（2026-11-25 勘定修正的落地——渲染与数据层均已备，本批为消费接线）。
+
+### Features
+
+- **graph:** 节点卡行级 diff 徽标——Decision Table / Expression 节点卡在 diffBaseline 模式下显示 `+新增 ~修改 -删除` 行计数徽标（数据源：`getDiffContent` 的 rules/expressions 行级 `_diff.status`，`useNodeDiff` 读取）；此前 diff 信息只在检查器/表格内，画布上不可见
+
 # [2.7.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.6.0...@republicroad/seal-editor@2.7.0) (2026-12-09)
 
 customFunctions 特性族批 3 续（run-gate 补参面板 + 行内上游引用 chips）。

@@ -4,7 +4,7 @@ import equal from 'fast-deep-equal/es6/react';
 import { produce } from 'immer';
 import _ from 'lodash';
 import { Grid3x3Icon } from 'lucide-react';
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { z } from 'zod';
 
 import { useNodeType } from '../../../../helpers/node-type';
@@ -335,13 +335,39 @@ export const decisionTableSpecification: NodeSpecification<NodeDecisionTableData
       };
     });
 
+    // 批 4：节点卡行级 diff 徽标（+新增 ~修改 -删除 计数；diffBaseline 模式下 content._diff 由 getDiffContent 出）
+    const { contentDiff } = useNodeDiff(id);
+    const rulesDiff = contentDiff?.rules as Array<{ _diff?: { status?: string } }> | undefined;
+    const diffCounts = useMemo(() => {
+      const counts = { added: 0, modified: 0, removed: 0 };
+      for (const rule of rulesDiff ?? []) {
+        const status = rule?._diff?.status;
+        if (status === 'added') counts.added += 1;
+        else if (status === 'modified') counts.modified += 1;
+        else if (status === 'removed') counts.removed += 1;
+      }
+      return counts;
+    }, [rulesDiff]);
+    const hasDiff = diffCounts.added > 0 || diffCounts.modified > 0 || diffCounts.removed > 0;
+    const diffBadge = hasDiff ? (
+      <span
+        data-testid='node-diff-badge'
+        className='rounded bg-muted/70 px-1 font-mono text-[10px]'
+        title={`+${diffCounts.added} ~${diffCounts.modified} -${diffCounts.removed}`}
+      >
+        <span className='text-success/80'>+{diffCounts.added}</span>{' '}
+        <span className='text-warning/80'>~{diffCounts.modified}</span>{' '}
+        <span className='text-destructive/80'>-{diffCounts.removed}</span>
+      </span>
+    ) : null;
+
     return (
       <GraphNode
         id={id}
         specification={specification}
         name={data.name}
         isSelected={selected}
-        helper={[executionMode === 'loop' && <SyncOutlined />, passThrough && <ArrowRightOutlined />]}
+        helper={[executionMode === 'loop' && <SyncOutlined />, passThrough && <ArrowRightOutlined />, diffBadge]}
         actions={[
           <Button key='edit-table' type='text' onClick={() => graphActions.openTab(id)}>
             {t('spec.dt.edit')}
