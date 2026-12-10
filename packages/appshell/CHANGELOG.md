@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.9.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@2.3.0...@republicroad/seal-appshell@2.9.0) (2026-12-10)
+
+（2.4.0-2.8.0 期间 appshell 零改动未随发；本版=kernel 2.9.0 配套）
+
+### Features
+
+- **shell:** `SkinnedDecisionGraph` 增 `locale?: string`（BCP 47 tag，如 'zh-CN'）——透传内核 JdmConfigProvider 驱动编辑器界面文案（节点面板/属性面板/工具栏/cf 面板全量，zh-CN 包 470 键与 en 1:1 对齐）；DecisionGraph 经 restProps 同步透传（kernel 内嵌 Provider 缺省 'en' 会覆盖外层——须 kernel 2.9.0 配套，双包同发）；未传 = 'en' 现状向后兼容
+
+### Compatibility
+
+- 跳版说明：2.4.0-2.8.0 期间 appshell 无改动未发布，本版直接对齐 kernel 2.9.0（peer ^2.0.0 主版本一致守卫通过）
+
 # [2.3.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@2.2.0...@republicroad/seal-appshell@2.3.0) (2026-11-09)
 
 navbar-5 默认头部（Workflow Editor Navbar 模式落地，ReUI 形态参照入册 reui-optimization-backlog.md）。
