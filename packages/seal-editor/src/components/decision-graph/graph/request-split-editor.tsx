@@ -61,9 +61,14 @@ const FieldTree: React.FC<{
             tabIndex={0}
             data-testid='field-tree-node'
             data-path={definition.path}
-            className={`group flex items-center gap-1 rounded px-1.5 py-1 text-xs transition-colors ${
-              selectedPath === definition.path ? 'bg-primary/10' : 'hover:bg-muted/60'
-            }`}
+            className={clsx(
+              'group flex items-center gap-1 rounded px-1.5 py-1 text-xs transition-colors',
+              selectedPath === definition.path ? 'bg-primary/10' : 'hover:bg-muted/60',
+              // 批 4：未命名字段草稿态（业界惯例——虚线琥珀边+浅琥珀底，视觉跳出待命名条目）
+              !definition.name &&
+                selectedPath !== definition.path &&
+                'border border-dashed border-[var(--seal-color-warning-border,#f8e6c8)] bg-[var(--seal-color-warning-bg,#fff7e6)]',
+            )}
             style={{ paddingLeft: 6 + depth * 12 }}
             onClick={() => onSelect(definition.path)}
             onKeyDown={(event) => {
@@ -97,15 +102,20 @@ const FieldTree: React.FC<{
               <span className='size-4 shrink-0' />
             )}
             {/* 新增字段 name 为空：显示占位名（右栏 Key 输入聚焦命名后同步）；无样例行时名字占满（徽标保持右对齐） */}
-            <span
-              className={clsx(
-                'min-w-0 truncate',
-                sample ? 'shrink-0' : 'flex-1',
-                !definition.name && 'italic opacity-40',
-              )}
-            >
-              {definition.name || t('request.unnamedField')}
-            </span>
+            {definition.name ? (
+              <span className={clsx('min-w-0 truncate', sample ? 'shrink-0' : 'flex-1')}>{definition.name}</span>
+            ) : (
+              <span
+                className={clsx(
+                  'min-w-0 truncate',
+                  sample ? 'shrink-0' : 'flex-1',
+                  'italic text-[var(--seal-color-warning-text,#d48806)]',
+                )}
+                data-testid='field-unnamed'
+              >
+                {t('request.unnamedField')}
+              </span>
+            )}
             {/* ① 树行内联样例值：活动示例按 path 取值（叶子标量） */}
             {sample && (
               <span

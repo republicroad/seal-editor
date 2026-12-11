@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.9.2](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.1...@republicroad/seal-editor@2.9.2) (2026-12-11)
+
+### Bug Fixes
+
+- **graph:** inputNode 未命名字段草稿态显眼化（verdict 验收反馈）——新增未命名字段行由斜体灰字（视觉淹没）升级为业界草稿态惯例：**虚线琥珀边 + 浅琥珀底**（行容器，选中态优先）+ 占位名琥珀色（data-testid=field-unnamed）；对照 Notion 新行/VS Code 新建文件/Airtable 草稿行的草稿语言
+
 # [2.9.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.0...@republicroad/seal-editor@2.9.1) (2026-12-11)
 
 ### Bug Fixes
