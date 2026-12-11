@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.9.3](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.2...@republicroad/seal-editor@2.9.3) (2026-12-11)
+
+verdict 需求：CF 实例面板参数标签 title 感知（一行级 patch）。
+
+### Bug Fixes
+
+- **cf:** 参数标签 title 感知——参数区行与 run-gate 面板的标签主文案 `name`（kwarg 键名）→ `title || name`（工具 schema 的 parameters.properties[].title，中文 title 数据侧全量流通）；title 缺省回退键名向后兼容；键名保留可见性（hover tooltip 显示真实 kwarg 键——作者写 $call kwargs 时需要）
+
 # [2.9.2](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.1...@republicroad/seal-editor@2.9.2) (2026-12-11)
 
 ### Bug Fixes

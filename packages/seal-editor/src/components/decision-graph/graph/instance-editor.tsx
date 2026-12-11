@@ -831,8 +831,12 @@ export const InstanceEditor: React.FC<InstanceEditorProps> = ({
                               </div>
                             )}
                           <div className='flex min-w-0 items-center gap-1'>
-                            <Typography.Text className='truncate text-xs opacity-70' ellipsis>
-                              {name}
+                            <Typography.Text
+                              className='truncate text-xs opacity-70'
+                              ellipsis
+                              title={paramDef?.title ? name : undefined}
+                            >
+                              {paramDef?.title ? String(paramDef.title) : name}
                             </Typography.Text>
                             {requiredParams.has(name) && (
                               <span className='shrink-0 text-destructive' title={t('cf.paramRequired')}>
