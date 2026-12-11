@@ -14,7 +14,7 @@ import {
   writeRequestInputContract,
 } from '../../../helpers/request-schema';
 import { useT } from '../../../theming/i18n';
-import { Button, Popconfirm, Tooltip } from '../../primitives';
+import { Button, Tooltip } from '../../primitives';
 import { useDecisionGraphActions, useDecisionGraphState } from '../context/dg-store.context';
 import { BlurCommitInput } from './blur-commit-input';
 import { RequestSchemaEditor } from './request-schema-editor';
@@ -384,25 +384,25 @@ export const TabRequest: React.FC<TabRequestProps> = ({ id, type }) => {
                               }}
                             />
                           </Tooltip>
-                          <Popconfirm
-                            title={t('request.deleteDataSourceConfirm')}
-                            okText={t('common.delete')}
-                            cancelText={t('common.cancel')}
-                            onConfirm={() => {
+                          {/* 批 4 修复：直删——Popconfirm 第二层浮层与本下拉互斥（点击删除
+                              冒泡触发行 onClick 关下拉 → Popconfirm 锚随下拉卸载 → 确认框
+                              永不出现 → 删除死钮）。examples 删除危险度低（Request JSON
+                              可重建 + undo 可回），直删语义可接受。 */}
+                          <Button
+                            danger
+                            type='text'
+                            size='small'
+                            className='!h-5 !w-5 !p-0'
+                            disabled={disabled}
+                            icon={<DeleteOutlined />}
+                            aria-label={t('request.deleteDataSourceConfirm')}
+                            data-testid={`example-delete-${index}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
                               removeExampleSource(index);
                               setExamplesOpen(false);
                             }}
-                          >
-                            <Button
-                              danger
-                              type='text'
-                              size='small'
-                              className='!h-5 !w-5 !p-0'
-                              disabled={disabled}
-                              icon={<DeleteOutlined />}
-                              onClick={(event) => event.stopPropagation()}
-                            />
-                          </Popconfirm>
+                          />
                         </div>
                       );
                     })}
