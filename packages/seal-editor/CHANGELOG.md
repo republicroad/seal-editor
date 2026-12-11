@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.9.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.0...@republicroad/seal-editor@2.9.1) (2026-12-11)
+
+### Bug Fixes
+
+- **graph:** inputNode 用例数据（examples）删除钮死钮——删除钮被 Popconfirm（第二层浮层）包裹，点击时缺 stopPropagation 致行 onClick 冒泡关闭下拉，Popconfirm 锚随下拉卸载 → 确认框永不出现 → 删除永不发生（嵌套浮层互斥；Add data 死钮同族第二例）。修=直删（去 Popconfirm + stopPropagation 防行选择）——examples 删除危险度低（Request JSON 可重建 + undo 可回）
+
+# [2.9.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.8.0...@republicroad/seal-editor@2.9.0) (2026-12-10)
+
+verdict 提案：SkinnedDecisionGraph locale 透传（编辑器界面汉化通路）——kernel 配套透传口。
+
+### Features
+
+- **graph:** `DecisionGraph` 增 `locale?: string`（BCP 47 tag）——透传内嵌 JdmConfigProvider 驱动编辑器界面文案；`locale` 与 theme/seeds 同为内嵌 Provider 触发条件（kernel 内嵌 Provider 缺省 'en' 会覆盖外层 Provider 的 locale——appshell 纯管道 patch 无效，须 kernel 配套，故双包同发）；未传 = 'en' 现状向后兼容
+
 # [2.8.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.7.0...@republicroad/seal-editor@2.8.0) (2026-12-10)
 
 批 4：决策表/表达式节点卡行级 diff 徽标（2026-11-25 勘定修正的落地——渲染与数据层均已备，本批为消费接线）。
