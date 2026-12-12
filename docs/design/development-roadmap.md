@@ -184,9 +184,71 @@ verdict 契约提案（O1-O5）+ cf 面板优化全件 + 用户新增两项（�
 防坑一并验证；2.3.0 defaultHeader / 撤三兜底 / ADR-025 评审三处 → accepted）；
 kb 时间线 10/11/12 月节续写（治理）。
 
+### 批 5 · 3.0.0 立案（2026-12-12，verdict-022 UDF 万能容器退役执行——3.0 窗口首个 BREAKING）
+
+verdict-022（accepted：GA 前拆除窗口/生产与示例零存量实证/宿主过滤不可行论证）执行批。
+评审结论：**directive 源码级准确可执行**（A/B 锚与仓内实况核对一致、kernel UDF 字面仅
+custom-function-schema.ts 一处、FunctionScope.mode 无 kernel 外消费）；**一处系统性约束
+directive 未覆盖**=check-pkg-consistency 主版本守卫——appshell 删公开导出为 major 3.0.0、
+守卫要求与 kernel 主版本一致 → **双包同发 3.0.0**（kernel legacy 退役本就是 BREAKING，
+3.0 窗口立法的首次兑现；3.0.0 后攒下一波 BREAKING）。
+
+- **M1 appshell（A1-A4）**：删 LEGACY_UDF_KIND/legacyUdfPlan/createLegacyUdfNode 三导出
+  + useCustomNodes 硬编码追加（面板卡/⌘K/搜索唯一生成源）；守卫测试=useCustomNodes 输出
+  ≡ schemaToCustomNodes(schema) 恒等
+- **M2 kernel（B1/B2/B4）**：resolveFunctionScope 删 legacy 分支与 LEGACY_CUSTOM_FUNCTION_KIND；
+  B2 实施时按实况裁决 free 收口形态（倾向=kind 不命中 namespace 一律 unsupported+orphanKind
+  提示，free 仅保留作无 kind 降级）；FunctionScope 类型收口；单测重写（scoped 命中/orphan
+  降级两路，删 legacy 断言）
+- **M3 扫尾守卫**：四符号全仓 grep 清零（附录 C 保留物白名单对照防误删——scoped 全家/
+  EMPTY_EXPRESSIONS_CONFIG/CUSTOM_FUNCTION_GROUP/函数级标记/dedicatedFunctionRegistry/
+  migrate-graph/zen-udf）
+- **M4 ADR**：seal-editor ADR-026 立法（承接 verdict-022；建模面=纯数据流走边 / 执行面=
+  节点内编排的分离立法；组合节点逃生门=触发制引用 verdict-022 五）
+- **M4b verdict-022 同步知会（2026-12-11 用户裁断两项）**：①四-保留物条目**维持**
+  UDF_FUNC("http_request") 保留（'http' 提议经评审否决：语义降级+撞名风险+业界
+  token 两派并存且展示名与 token 分离为业界常态——画布可读性由默认名中文化解决）；
+  ②M6 roster→query_list 全链改名并入 3.0（四-保留条目「改名属 cosmetic 另立项」
+  的该立项即 M6，非 cosmetic=数据域名混入节点命名的概念修正）——请 verdict 会话
+  在 verdict-022 附录/保留条目补记
+- **M5 发版**：双包 3.0.0 + verdict 知会（宿主零代码迁移，升级依赖即生效；其侧收尾=
+  sample graph 改写细粒度终态示范 + e2e 升「类型不存在」门禁 + namespace-gate UDF
+  特判防御性保留 + M4b 两项裁定的 verdict-022 补记）
+- **M6 roster→query_list 全链改名（档 B，2026-12-11 用户裁断并入 3.0 同车；12-12 verdict
+  bundle 考古三注意点并入清单）**：
+  节点 spec kind 'roster'→'query_list' / 引擎算子 $call 'roster'→'query_list'
+  （zen-udf/引擎层跨仓；**$call 是图 expressions 持久化的对外协议形态=协议变更**
+  ，verdict 考古确认）/ kwargs.roster 参数键→query_list（**tester/parseExpr/
+  toExprValue/前端表单全链同步**）/ 数据源契约 /api/rosters→/api/query-lists
+  （宿主后端同步）/ 节点默认名 rosterN→查询名单 N；
+  verdict 生产 roster 节点图迁移指引随 CHANGELOG（kind+kind:$call 双面 BREAKING）
+- **M6-migrate 迁移清单（verdict 考古三注意点落名）**：
+  ①**dedicatedFunctionRegistry 接管判定同步**——functionName:'roster' +
+  tester hasProps(['roster']) → 'query_list' 双改，否则 namespace 侧 tool.name
+  改后与接管判定对不上=**接管静默失效**（roster 节点回落通用容器，verdict 点名）；
+  ②**migrate-graph 补 roster 迁移**：旧图 $call:'roster'→'query_list' +
+  kwargs.roster→kwargs.query_list + 节点 kind 'roster'→'query_list'（takeover
+  迁移基建现成，加 roster 分支）；**verdict 本地草稿恢复链须过 migrate**
+  （草稿里的 roster 形态图先恢复后迁移，否则草稿静默失效）；
+  ③**roster-source 无持久化面**（运行时模块变量注入，无 localStorage 键）——
+  唯一改名点=默认 fetch URL /api/rosters（宿主后端同步）；setRosterSource
+  宿主注入实现在 verdict 侧同步 URL
+- **M6a 专用节点默认名中文化（展示层，2026-12-11 用户裁断 http_request 保留后并入）**：
+  roster1→「查询名单 1」、http_request1→「HTTP 1」——画布可读性正解=默认名
+  （token 画布不可见）；http_request token **维持 verdict-022 保留裁定**
+  （'http' 语义降级+撞名风险；业界 token 两派并存 httpRequest/http、展示名与
+  token 分离是业界常态）；2.9.x 小 patch 先行（appshell）
+- **工作量更新**：批 5 原 ~1 天 + M6 跨仓改名 ~1-2 天 + M6a ~0.5h（先行独立 patch）
+  ≈ 2-3 天（M6a 随 2.9.x 小版先发；M1-M5 拆除 / M6 改名两波提交 3.0.0 一版携带）
+
 ### 建议下次会话首批
 
-1. **批 0 · 2.3.1**（浮层定位修复提交发版——verdict 在等）
+1. **批 5 · 3.0.0 UDF 退役**（verdict-022 执行，~1 天）——GA 前窗口 BREAKING，接入
+   第一波真实客户前的不可逆拆除
+2. 批 0 → 批 1 → 批 2 → 批 3 → 批 4 顺序实施（内容见批次序列）
+
+触发制观察项维持：simulator 运行历史深化（chart-34 形态参照——verdict 有运行
+历史诉求时升格）。
 2. **批 1 · 2.4.0**（O1-O5 + cf-7）——verdict 提案回执随批（其 draft → accepted）
 3. 批 2 → 批 3 → 批 4 顺序实施（批 4 = 行级 diff 消费接线，内容见批次序列）
 
