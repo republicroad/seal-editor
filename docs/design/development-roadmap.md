@@ -231,6 +231,12 @@ directive 未覆盖**=check-pkg-consistency 主版本守卫——appshell 删公
   roster-source.ts / dedicatedFunctionRegistry roster 条目 / index 导出。
   原案（roster→query_list 全链改名+迁移清单）作废归档——kind 同名 spec 方案
   使「verdict 生产图迁移/草稿恢复链过迁移/接管判定同步」三问题结构性消失
+- **M8 current_date 专用节点退役（2026-12-12 用户裁断：http/crypto 两节点已够调试）**——
+  appshell 删 current-date-node.tsx + dedicatedFunctionRegistry 条目（functionName:
+  'current_date'/tester 名称命中）+ 导出；分层拆除：L1 入口死（面板卡/⌘K/搜索消失）/
+  L2 运行时=引擎算子 'current_date' 属引擎侧注册（appshell 删 spec 不删算子——存量图
+  $call 保留仍可执行，节点卡回落通用容器编辑）；引擎算子删除=verdict 引擎会话另议；
+  存量普查项：verdict 生产/示例图 current_date 节点数量（回落体验评估）
 - **M7 业务状态清理：@deprecated 迁移尾巴删除（2026-12-12 「编辑器不保留业务状态」审查新增，3.0 窗口顺车）**——
   全量审查判定（业务状态=依赖宿主后端契约/宿主数据的代码）：唯一真业务状态=roster
   三件套（M6 已裁定迁 verdict ✓）；/api 三缺省（schema/graphs/simulate）为可覆盖
