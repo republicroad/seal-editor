@@ -214,25 +214,23 @@ directive 未覆盖**=check-pkg-consistency 主版本守卫——appshell 删公
 - **M5 发版**：双包 3.0.0 + verdict 知会（宿主零代码迁移，升级依赖即生效；其侧收尾=
   sample graph 改写细粒度终态示范 + e2e 升「类型不存在」门禁 + namespace-gate UDF
   特判防御性保留 + M4b 两项裁定的 verdict-022 补记）
-- **M6 roster→query_list 全链改名（档 B，2026-12-11 用户裁断并入 3.0 同车；12-12 verdict
-  bundle 考古三注意点并入清单）**：
-  节点 spec kind 'roster'→'query_list' / 引擎算子 $call 'roster'→'query_list'
-  （zen-udf/引擎层跨仓；**$call 是图 expressions 持久化的对外协议形态=协议变更**
-  ，verdict 考古确认）/ kwargs.roster 参数键→query_list（**tester/parseExpr/
-  toExprValue/前端表单全链同步**）/ 数据源契约 /api/rosters→/api/query-lists
-  （宿主后端同步）/ 节点默认名 rosterN→查询名单 N；
-  verdict 生产 roster 节点图迁移指引随 CHANGELOG（kind+kind:$call 双面 BREAKING）
-- **M6-migrate 迁移清单（verdict 考古三注意点落名）**：
-  ①**dedicatedFunctionRegistry 接管判定同步**——functionName:'roster' +
-  tester hasProps(['roster']) → 'query_list' 双改，否则 namespace 侧 tool.name
-  改后与接管判定对不上=**接管静默失效**（roster 节点回落通用容器，verdict 点名）；
-  ②**migrate-graph 补 roster 迁移**：旧图 $call:'roster'→'query_list' +
-  kwargs.roster→kwargs.query_list + 节点 kind 'roster'→'query_list'（takeover
-  迁移基建现成，加 roster 分支）；**verdict 本地草稿恢复链须过 migrate**
-  （草稿里的 roster 形态图先恢复后迁移，否则草稿静默失效）；
-  ③**roster-source 无持久化面**（运行时模块变量注入，无 localStorage 键）——
-  唯一改名点=默认 fetch URL /api/rosters（宿主后端同步）；setRosterSource
-  宿主注入实现在 verdict 侧同步 URL
+- **M6 重写（2026-12-12 架构裁定：roster 名单节点迁 verdict 宿主化——原「roster→query_list
+  全链改名」取消被迁移消解）**：
+  **诊断**：名单查询节点是纯 verdict 领域业务（group/scope/value 三元组+/api/rosters
+  名单契约）却长在 appshell（领域无关挂载/皮肤层）=分层违例；dedicatedFunctionRegistry
+  roster 接管条目=框架层为宿主业务开洞的补丁。五域对象卡（verdict.phone 等）已示范
+  正确形态=领域节点宿主 customNodes 下发。
+  **接口审查：零缺口**——kernel 面（GraphNode/CodeEditor/useDecisionGraphState·Actions/
+  jsonSchemaToVariableType）全经 @republicroad/seal-editor 导出；spec 工厂
+  createSpecNode/uid 经 seal-appshell 导出（五域同款路径）；UI 面宿主自有
+  reui/base-ui；数据面 roster-source 本就属宿主后端契约（setRosterSource 注入
+  是绕路形态）。
+  **verdict 侧（主实施，~0.5-1 天）**：新建 roster customNode——**kind='roster'
+  同名 spec=存量图零迁移**；roster source 直连自家后端；UI 五域同款。
+  **appshell 侧（~2h，随 3.0.0 同车 BREAKING）**：删 query-list-node.tsx /
+  roster-source.ts / dedicatedFunctionRegistry roster 条目 / index 导出。
+  原案（roster→query_list 全链改名+迁移清单）作废归档——kind 同名 spec 方案
+  使「verdict 生产图迁移/草稿恢复链过迁移/接管判定同步」三问题结构性消失
 - **M6a 专用节点默认名中文化（展示层，2026-12-11 用户裁断 http_request 保留后并入）**：
   roster1→「查询名单 1」、http_request1→「HTTP 1」——画布可读性正解=默认名
   （token 画布不可见）；http_request token **维持 verdict-022 保留裁定**
