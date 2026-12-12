@@ -47,8 +47,6 @@ export type ExpressionStore = {
 
   /** 数组移动语义：摘除 source 行并插入 target 位（拖拽重排用；相邻步等价交换） */
   moveRows: (sourceIndex: number, targetIndex: number) => void;
-  /** @deprecated 兼容别名：内部转调 moveRows */
-  swapRows: (sourceIndex: number, targetIndex: number) => void;
   updateRow: (index: number, update: Partial<Omit<ExpressionEntry, 'id'>>) => void;
   removeRow: (index: number) => void;
 
@@ -79,7 +77,7 @@ export const ExpressionStoreProvider: React.FC<React.PropsWithChildren<Expressio
 }) => {
   const store = useMemo(
     () =>
-      create<ExpressionStore>((set, get) => ({
+      create<ExpressionStore>((set) => ({
         disabled: false,
         debugIndex: 0,
         addRowAbove: (index = 0) => {
@@ -113,9 +111,6 @@ export const ExpressionStoreProvider: React.FC<React.PropsWithChildren<Expressio
               return draft;
             }),
           );
-        },
-        swapRows: (sourceIndex, targetIndex) => {
-          get().moveRows(sourceIndex, targetIndex);
         },
         removeRow: (index) => {
           set(

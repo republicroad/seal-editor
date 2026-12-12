@@ -2,7 +2,6 @@ import { describe, expect, it, test } from 'vitest';
 
 import type { CustomFunctionNamespace, CustomFunctionTool } from '../custom-function-schema';
 import {
-  buildDefaultFunctionExpression,
   buildInstanceViews,
   computeFunctionArgsDrift,
   computeInstanceDependencyDrift,
@@ -165,16 +164,17 @@ describe('resolveFunctionScope', () => {
     expect(scope.functions.length).toBe(5);
   });
 
-  it('legacy UDF 与命名空间命中不挂孤儿标', () => {
-    expect(resolveFunctionScope('UDF', namespaces).orphanKind).toBeUndefined();
-    expect(resolveFunctionScope('debug', namespaces).orphanKind).toBeUndefined();
-    expect(resolveFunctionScope('debug', namespaces).mode).toBe('scoped');
+  // verdict-022 批 5：'UDF' legacy 分支退役——UDF kind 走 orphan 降级（free + 离线提示）
+  it("退役的 'UDF' kind 走 orphan 降级（free + orphanKind 标记）", () => {
+    const scope = resolveFunctionScope('UDF', namespaces);
+    expect(scope.mode).toBe('free');
+    expect(scope.orphanKind).toBe('UDF');
+    expect(scope.functions).toHaveLength(5); // 全函数可选行为与 free 一致
   });
 
-  it('returns legacy scope for UDF kind with all functions', () => {
-    const scope = resolveFunctionScope('UDF', namespaces);
-    expect(scope.mode).toBe('legacy');
-    expect(scope.functions).toHaveLength(5);
+  it('命名空间命中不挂孤儿标', () => {
+    expect(resolveFunctionScope('debug', namespaces).orphanKind).toBeUndefined();
+    expect(resolveFunctionScope('debug', namespaces).mode).toBe('scoped');
   });
 
   it('returns scoped scope for namespace container kind', () => {
@@ -208,19 +208,6 @@ describe('resolveFunctionScope', () => {
     const scope = resolveFunctionScope('shared_counter', undefined);
     expect(scope.mode).toBe('free');
     expect(scope.functions).toHaveLength(0);
-  });
-});
-
-describe('buildDefaultFunctionExpression', () => {
-  it('builds value array and arg exprs from parameter defaults', () => {
-    const funcDef = namespaces[0].tools[0];
-    const entry = buildDefaultFunctionExpression(funcDef);
-
-    expect(entry.type).toBe('function');
-    expect(entry.value).toEqual(['inout', 'x', '']);
-    expect(entry.arg_exprs).toEqual({ a: 'x', b: '' });
-    expect(entry.funcmeta).toBe(funcDef);
-    expect(entry.returnSchema).toEqual({ type: 'string' });
   });
 });
 

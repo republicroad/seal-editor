@@ -111,6 +111,27 @@ export const normalizeCustomFunctions = (customFunctions?: CustomFunctionNamespa
 
 export const getFunctionReturnSchema = (funcmeta?: any) => normalizeFunctionReturns(funcmeta?.returns);
 
+/**
+ * @deprecated 位置数组种子产出器（ADR-015 前形态）——healExpressionsForScope 消费中
+ * （M7 撤回：本函数非零消费方），保留实现；新代码勿用（种子一律 `{$call, kwargs}` 具名形）。
+ */
+export const buildDefaultFunctionExpression = (funcDef: any) => {
+  const properties = funcDef?.parameters?.properties ?? {};
+  const argExprs: Record<string, string> = {};
+  const args = Object.keys(properties).map((argName: string) => {
+    argExprs[argName] = properties[argName]?.default ?? '';
+    return argExprs[argName];
+  });
+
+  return {
+    type: 'function' as const,
+    value: [funcDef?.name ?? '', ...args],
+    funcmeta: funcDef,
+    arg_exprs: argExprs,
+    returnSchema: getFunctionReturnSchema(funcDef),
+  };
+};
+
 export const isFunctionExpressionValue = (value: unknown): value is string | string[] =>
   Array.isArray(value) || (typeof value === 'string' && value.includes(';;'));
 
@@ -185,9 +206,7 @@ export const findCustomFunctionDefinition = (
   return customFunctions.find((func: any) => func?.name === functionName);
 };
 
-export const LEGACY_CUSTOM_FUNCTION_KIND = 'UDF';
-
-export type FunctionScopeMode = 'scoped' | 'legacy' | 'free';
+export type FunctionScopeMode = 'scoped' | 'free';
 
 export type FunctionScope = {
   mode: FunctionScopeMode;
@@ -203,7 +222,8 @@ export type FunctionScope = {
 };
 
 /**
- * kind 约定（单 token）：'UDF' → legacy(自由全函数)；namespace 名(集合容器节点) → scoped；其余 → free(现状行为)。
+ * kind 约定（单 token，verdict-022 批 5 收口）：namespace 名(集合容器节点) → scoped；
+ * 其余（含已退役的 'UDF'）→ free 降级 + orphanKind 标记（全函数可选 + 面板离线提示）。
  * schema 函数一律落在 ns 容器内，不存在独立的函数名 kind。
  */
 export const resolveFunctionScope = (
@@ -224,10 +244,6 @@ export const resolveFunctionScope = (
 
   if (!kind) {
     return { mode: 'free', functions: allFunctions, catalogProvided };
-  }
-
-  if (kind === LEGACY_CUSTOM_FUNCTION_KIND) {
-    return { mode: 'legacy', functions: allFunctions, catalogProvided };
   }
 
   const namespaceContainer = namespaces.find((ns: CustomFunctionNamespace) => ns?.name === kind);
@@ -251,27 +267,6 @@ export const customFunctionsFromNamespaces = (namespaces: CustomFunctionNamespac
       name: ns.name,
       tools: Array.isArray(ns.tools) ? ns.tools.filter((tool) => !!tool && typeof tool?.name === 'string') : [],
     }));
-
-/**
- * @deprecated 位置数组种子产出器（ADR-015 前形态）——规范形写路径下零消费方，
- * 保留仅为公开 API 兼容；新代码勿用（种子一律 `{$call, kwargs}` 具名形）。
- */
-export const buildDefaultFunctionExpression = (funcDef: any) => {
-  const properties = funcDef?.parameters?.properties ?? {};
-  const argExprs: Record<string, string> = {};
-  const args = Object.keys(properties).map((argName: string) => {
-    argExprs[argName] = properties[argName]?.default ?? '';
-    return argExprs[argName];
-  });
-
-  return {
-    type: 'function' as const,
-    value: [funcDef?.name ?? '', ...args],
-    funcmeta: funcDef,
-    arg_exprs: argExprs,
-    returnSchema: getFunctionReturnSchema(funcDef),
-  };
-};
 
 /**
  * 打开节点时治愈函数作用域漂移：scoped 档 value[0] 不在集合内时重置为首函数；legacy/free 不治愈。

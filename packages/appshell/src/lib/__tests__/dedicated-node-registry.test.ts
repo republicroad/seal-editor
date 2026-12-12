@@ -41,18 +41,8 @@ describe('dedicatedFunctionRegistry（轨道 B M5：去硬编码接管）', () =
     expect(schema[0].tools.map((t) => t.name)).toEqual(['http_request']);
   });
 
-  test('无参工具（current_date）按名称接管', () => {
-    const payload = [ns('debugui', [tool('current_date', [])])];
-    const { takenOver } = dedupeByDedicatedRegistry(payload, dedicatedFunctionRegistry);
-    expect(takenOver).toEqual(['current_date']);
-  });
-
   test('unsupportedDedicatedNodes：被过滤函数的专用节点 kind 诊断', () => {
-    const payload = [ns('crypto', [tool('crypto', ['algorithm', 'encoding'])])]; // http/roster/current_date 不在载荷
-    expect(unsupportedDedicatedNodes(payload, dedicatedFunctionRegistry).sort()).toEqual([
-      'current_date',
-      'http_request',
-      'roster',
-    ]);
+    const payload = [ns('crypto', [tool('crypto', ['algorithm', 'encoding'])])]; // http 不在载荷（verdict-022 批 5：roster 节点拆除/current_date 退役）
+    expect(unsupportedDedicatedNodes(payload, dedicatedFunctionRegistry).sort()).toEqual(['http_request']);
   });
 });

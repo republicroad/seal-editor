@@ -59,8 +59,8 @@ describe('expression store', () => {
     expect(store.getState().expressions.map((e) => e.key)).toEqual(['country']);
   });
 
-  it('swapRows exchanges row positions', () => {
-    act(() => store.getState().swapRows(0, 1));
+  it('moveRows exchanges row positions', () => {
+    act(() => store.getState().moveRows(0, 1));
     expect(store.getState().expressions.map((e) => e.key)).toEqual(['country', 'weight']);
   });
 

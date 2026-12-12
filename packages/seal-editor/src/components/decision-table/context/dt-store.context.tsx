@@ -136,8 +136,6 @@ export const parseDecisionTable = (decisionTable?: DecisionTableType) => {
 
 export type DecisionTablePermission = 'edit:full' | 'edit:rules' | 'edit:values';
 export type JdmUiMode = 'dev' | 'business';
-/** @deprecated Use JdmUiMode instead */
-export type DecisionTableMode = JdmUiMode;
 
 /** 单元格历史一笔（undo/redo 栈的原子单位；rowId 寻址——行插删不使历史失位） */
 export type CellHistoryEntry = {

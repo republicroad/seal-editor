@@ -1,9 +1,7 @@
 import type { CustomNodeSpecification } from '@republicroad/seal-editor';
 
 import { cryptoNode } from '../components/custom-node/crypto-node';
-import { currentDateNode } from '../components/custom-node/current-date-node';
 import { httpRequestNode } from '../components/custom-node/http-request-node';
-import { queryListNode } from '../components/custom-node/query-list-node';
 import type { CatalogFunctionTool, CustomNodeNamespace } from './custom-node-types';
 
 /*
@@ -24,7 +22,7 @@ export type DedicatedFunctionRegistration = {
   /** 能力校验 + 优先级：校验载荷工具形状是否与本专用节点匹配，返回 rank；
    *  返回 0 = 失配（工具回落通用容器）。最高分胜出，注册期同分报错。 */
   tester: (tool: CatalogFunctionTool) => number;
-  /** 本注册提供的专用节点（现四静态节点迁移至此） */
+  /** 本注册提供的专用节点（verdict-022 批 5 后存量二静态节点（http_request/crypto）） */
   node: CustomNodeSpecification<object, any>;
 };
 
@@ -44,16 +42,6 @@ export const dedicatedFunctionRegistry: DedicatedFunctionRegistration[] = [
     functionName: 'crypto',
     tester: (tool) => (hasProps(tool, ['algorithm', 'encoding']) ? 100 : 0),
     node: cryptoNode,
-  },
-  {
-    functionName: 'current_date',
-    tester: () => 100, // 无参工具：名称命中即可
-    node: currentDateNode,
-  },
-  {
-    functionName: 'roster',
-    tester: (tool) => (hasProps(tool, ['roster']) ? 100 : 0),
-    node: queryListNode,
   },
 ];
 

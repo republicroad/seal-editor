@@ -3,7 +3,7 @@ import { type CustomNodeSpecification, createJdmNode } from '@republicroad/seal-
 import css from '../components/custom-node/custom-node.module.css';
 import CodeIcon from '../components/icons/code';
 import FlashCircleIcon from '../components/icons/flash-circle';
-import { type CustomNodePlan, legacyUdfPlan, schemaToNodePlans } from './custom-node-plans';
+import { type CustomNodePlan, schemaToNodePlans } from './custom-node-plans';
 import type { CustomNodeNamespace } from './custom-node-types';
 
 export type CustomNodeSpec = CustomNodeSpecification<object, any>;
@@ -35,7 +35,7 @@ const kindIcons: Record<string, React.ReactNode> = {
 
 const defaultIcon = nodeIcon(<CodeIcon />);
 
-export { CUSTOM_FUNCTION_GROUP, LEGACY_UDF_KIND, uid } from './custom-node-plans';
+export { CUSTOM_FUNCTION_GROUP, uid } from './custom-node-plans';
 
 export { parseOperatorArgs } from './http-request-protocol';
 
@@ -61,10 +61,6 @@ const planToJdmNode = (plan: CustomNodePlan): ReturnType<typeof createJdmNode> =
 /** 每个命名空间生成一个集合容器节点(kind = 命名空间名) */
 export function schemaToCustomNodes(schema: CustomNodeNamespace[]): ReturnType<typeof createJdmNode>[] {
   return schemaToNodePlans(schema).map((plan) => planToJdmNode(plan));
-}
-
-export function createLegacyUdfNode(): ReturnType<typeof createJdmNode> {
-  return planToJdmNode(legacyUdfPlan());
 }
 
 // 自定义节点 schema 来源(轻量实现见 custom-node-schema-source.ts；此处转出保持既有导入路径兼容)

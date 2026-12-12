@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 // DecisionGraph 内部走源码直通（workspace main → src），kernel 的 wasm 加载器
 // 经 helpers/wasm 依赖被 mock 的 @gorules/zen-engine-wasm，无需再 mock。
-import { DecisionGraph } from '@republicroad/seal-editor';
+import { DecisionGraph, GraphNode } from '@republicroad/seal-editor';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-import { createLegacyUdfNode } from '../../../lib/custom-node-registry';
 
 vi.mock('@gorules/zen-engine-wasm', () => {
   class VariableType {}
@@ -20,25 +18,48 @@ vi.mock('monaco-editor', () => ({}));
 
 afterEach(cleanup);
 
-const legacyUdf = createLegacyUdfNode();
+// verdict-022 批 5：legacyUdf 夹具退役——内联最小 spec 继续验证
+// customNodes 画布按钮机制（宿主 spec 的 renderNode actions 渲染）
+const testSpec = {
+  kind: 'test_kind',
+  type: 'customNode',
+  displayName: 'Test Node',
+  group: 'test',
+  renderNode: ({ id, data, selected, specification }: any) => (
+    <GraphNode
+      id={id}
+      specification={specification}
+      name={data.name}
+      isSelected={selected}
+      actions={[
+        <Button key='edit' type='text'>
+          Edit Expression
+        </Button>,
+      ]}
+    />
+  ),
+};
+
+const Button = (props: any) => <button {...props} />;
 
 const graph = {
   nodes: [
     {
       id: 'u1',
       type: 'customNode',
-      name: '自定义函数（旧版）',
+      kind: 'test_kind',
+      name: '测试节点',
       position: { x: 0, y: 0 },
-      content: { kind: legacyUdf.kind, config: {} },
+      content: { kind: 'test_kind', config: {} },
     },
   ],
   edges: [],
 };
 
-describe('legacy UDF custom node canvas button', () => {
+describe('custom node canvas button (host spec)', () => {
   it('renders the edit-expression action in the node footer', async () => {
     const { container } = render(
-      <DecisionGraph value={graph as never} customNodes={[legacyUdf as never]} onChange={vi.fn()} />,
+      <DecisionGraph value={graph as never} customNodes={[testSpec as never]} onChange={vi.fn()} />,
     );
 
     await waitFor(() => expect(container.querySelector('.react-flow__node')).toBeInTheDocument());

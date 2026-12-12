@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.0.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.3...@republicroad/seal-editor@3.0.0) (2026-12-12)
+
+verdict-022 执行件：UDF 万能容器退役（3.0 窗口首个 BREAKING——GA 前不可逆拆除窗口，论证与普查见 verdict ADR-022 及其勘误版）。
+
+### ⚠ BREAKING Changes
+
+- **cf:** `resolveFunctionScope` legacy 分支退役——`kind:"UDF"` 与一切未命中 namespace 的 kind 走统一 free 降级（全函数可选 + orphanKind 标记 + 面板离线提示）；`LEGACY_CUSTOM_FUNCTION_KIND` 常量删除；`FunctionScopeMode` 收口为 `'scoped' | 'free'`（'legacy' 移除）
+- **cf:** 专用节点族缩编——roster（kind:"roster"，从未承担职责：verdict-009→010 取代链）与 current_date（引擎侧 retired-operators 已按可重放原则退役）拆除
+
+### Features
+
+- **graph:** `runInstanceHandler` / `locale` 透传口已随 2.6.0/2.9.0 上架（本版无新增 API——纯拆除收敛）
+
+宿主迁移：不引用被删符号的宿主零代码迁移；引用 `FunctionScopeMode`/legacy 分支的宿主按收口类型更新。
+
 # [2.9.3](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.2...@republicroad/seal-editor@2.9.3) (2026-12-11)
 
 verdict 需求：CF 实例面板参数标签 title 感知（一行级 patch）。

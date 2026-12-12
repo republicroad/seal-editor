@@ -3,12 +3,7 @@ import { setUdfCompletions } from '@republicroad/seal-editor';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useTheme } from '../context/theme.provider';
-import {
-  type CustomNodeSchemaSource,
-  createLegacyUdfNode,
-  fetchCustomNodeSchema,
-  schemaToCustomNodes,
-} from '../lib/custom-node-registry';
+import { type CustomNodeSchemaSource, fetchCustomNodeSchema, schemaToCustomNodes } from '../lib/custom-node-registry';
 import type { CustomNodeNamespace } from '../lib/custom-node-types';
 import { dedicatedFunctionRegistry, dedupeByDedicatedRegistry } from '../lib/dedicated-node-registry';
 import { applyNodeOverrides } from '../skin/apply';
@@ -90,12 +85,9 @@ export function useCustomNodes(options?: UseCustomNodesOptions): {
     return { schema: deduped, dedicatedNodes };
   }, [schema, catalogFilter]);
 
-  // 基础节点仅剩宿主追加项 + 旧版自由 UDF 节点（旧图兼容，不归属 namespace）；
-  // 四个专用节点改由注册表按载荷提供——namespace 被租户过滤后节点不再出现。
-  const baseNodes = useMemo<CustomNodeSpec[]>(
-    () => [...(extraNodes ?? []), createLegacyUdfNode() as CustomNodeSpec],
-    [extraNodes],
-  );
+  // verdict-022 批 5（3.0.0）：旧版自由 UDF 节点退役（L1 入口死）——基础节点仅剩
+  // 宿主追加项；四个专用节点由注册表按载荷提供——namespace 被租户过滤后节点不再出现。
+  const baseNodes = useMemo<CustomNodeSpec[]>(() => [...(extraNodes ?? [])], [extraNodes]);
 
   // 皮肤节点 UI 槽位劫持：activeSkin.nodeOverrides 按 kind 覆写 renderTab/renderNode；
   // 无 ThemeContextProvider 时 useTheme 兜底空对象，行为与未开皮肤一致

@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.0.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@2.9.1...@republicroad/seal-appshell@3.0.0) (2026-12-12)
+
+verdict-022 执行件：UDF 万能容器退役 + roster/current_date 专用节点拆除（appshell 2.4.0-2.9.1 期间零改动未随发，本版直接对齐 kernel 3.0.0）。
+
+### ⚠ BREAKING Changes
+
+- **shell:** 删三公开导出——`LEGACY_UDF_KIND` / `legacyUdfPlan()` / `createLegacyUdfNode()`（UDF 万能容器 L1 入口死：面板卡/⌘K/搜索一并消失）
+- **shell:** roster 与 current_date 专用节点拆除——queryListNode（kind:"roster"）/ QueryListTab / roster-source.ts（getRosterSource·setRosterSource）/ current-date-node / dedicatedFunctionRegistry 两接管条目全删（roster 节点从未承担职责：verdict-009→010 取代链；current_date 引擎算子已按可重放原则退役）
+
+宿主迁移：verdict 零代码迁移（不引用被删导出）；其它宿主若引用被删符号，按 kernel 3.0.0 BREAKING 条目迁移。
+
 # [2.9.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@2.9.0...@republicroad/seal-appshell@2.9.1) (2026-12-11)
 
 ### Bug Fixes

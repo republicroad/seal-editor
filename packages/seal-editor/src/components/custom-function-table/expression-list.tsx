@@ -10,7 +10,7 @@ import { isFunctionExpressionValue } from '../../helpers/custom-function-schema'
 import { jsonSchemaToVariableType } from '../../helpers/json-schema';
 import { isWasmAvailable } from '../../helpers/wasm';
 import { useT } from '../../theming/i18n';
-import { Button, Tag, Typography } from '../primitives';
+import { Button, Typography } from '../primitives';
 import { useExpressionStore } from './context/expression-store.context';
 import { ExpressionItem } from './expression-item';
 
@@ -23,7 +23,6 @@ const emptyReturnSchema = {};
 
 export const ExpressionList: React.FC<ExpressionListProps> = ({ customFunctions, functionScope }) => {
   const t = useT();
-  const scopeMode = functionScope?.mode ?? 'free';
   const { expressions, addRowBelow, permission, disabled, inputVariableType } = useExpressionStore(
     ({ expressions, addRowBelow, permission, disabled, inputVariableType }) => ({
       expressions,
@@ -72,9 +71,7 @@ export const ExpressionList: React.FC<ExpressionListProps> = ({ customFunctions,
             <Typography.Text type='secondary' className={'expression-list__item__th'}>
               {t('cf.expression')}
             </Typography.Text>
-            <div className={'expression-list__item__th expression-list__item__th--scope'}>
-              {scopeMode === 'legacy' && <Tag>{t('cf.legacy')}</Tag>}
-            </div>
+            <div className={'expression-list__item__th expression-list__item__th--scope'} />
           </div>
           {(expressions || []).map((expression, index) => (
             <ExpressionItem

@@ -5,8 +5,6 @@ export const uid = (): string =>
     ? globalThis.crypto.randomUUID()
     : `expr-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-export const LEGACY_UDF_KIND = 'UDF';
-
 export const CUSTOM_FUNCTION_GROUP = '自定义函数';
 
 export const EMPTY_EXPRESSIONS_CONFIG: CustomNodeConfig = {
@@ -62,17 +60,6 @@ export const containerPlan = (namespace: CustomNodeNamespace): CustomNodePlan =>
     }),
   };
 };
-
-export const legacyUdfPlan = (): CustomNodePlan => ({
-  kind: LEGACY_UDF_KIND,
-  displayName: '自定义函数(旧版)',
-  group: CUSTOM_FUNCTION_GROUP,
-  shortDescription: '旧版自由节点：可选全部自定义函数',
-  seed: ({ index }) => ({
-    name: `${LEGACY_UDF_KIND}${index}`,
-    config: EMPTY_EXPRESSIONS_CONFIG,
-  }),
-});
 
 /** schema → 节点计划：每个命名空间一个集合容器节点(kind = 命名空间名，函数限定集合内) */
 export function schemaToNodePlans(schema: CustomNodeNamespace[]): CustomNodePlan[] {

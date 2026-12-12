@@ -4,7 +4,7 @@
 import { describe, expect, test, vi } from 'vitest';
 
 import fallbackSchema from '../../assets/custom-node-schema.json';
-import { EMPTY_EXPRESSIONS_CONFIG, LEGACY_UDF_KIND, legacyUdfPlan, schemaToNodePlans } from '../custom-node-plans';
+import { EMPTY_EXPRESSIONS_CONFIG, schemaToNodePlans } from '../custom-node-plans';
 import { schemaToCustomNodes } from '../custom-node-registry';
 import { fetchCustomNodeSchema, parseCustomNodeSchemaPayload } from '../custom-node-schema-source';
 import type { CustomNodeNamespace } from '../custom-node-types';
@@ -192,14 +192,5 @@ describe('schemaToCustomNodes（容器退役专用面板后）', () => {
     const debug = nodes.find((node) => node.kind === 'debug');
     expect(debug).toBeTruthy();
     expect(typeof debug?.generateNode).toBe('function');
-  });
-});
-
-describe('legacyUdfPlan', () => {
-  test('registers legacy UDF kind with free-scope semantics', () => {
-    const plan = legacyUdfPlan();
-    expect(plan.kind).toBe(LEGACY_UDF_KIND);
-    expect(plan.seed({ index: 1 }).name).toBe('UDF1');
-    expect(plan.seed({ index: 1 }).config.expressions).toEqual([]);
   });
 });
