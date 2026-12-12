@@ -1,6 +1,6 @@
 {
   "name": "@republicroad/seal-appshell",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Application shell for @republicroad/seal-editor — custom node hosting, UI slot overrides and skinning",
   "type": "module",
   "license": "MIT",
@@ -27,7 +27,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@republicroad/seal-editor": "^2.0.0",
+    "@republicroad/seal-editor": "^3.0.0",
     "monaco-editor": "^0.52.2",
     "react": ">=18",
     "react-dom": ">=18"
@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
-    "@republicroad/seal-editor": "workspace:^2.0.0",
+    "@republicroad/seal-editor": "workspace:^3.0.0",
     "@republicroad/zen-udf": "^1.2.0",
     "@tanstack/react-virtual": "catalog:",
     "axios": "^1.13.5",

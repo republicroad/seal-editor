@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.0.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.0.0...@republicroad/seal-appshell@3.0.1) (2026-12-12)
+
+### Bug Fixes
+
+- **shell:** kernel 依赖声明对齐 3.0.0——dependencies `workspace:^2.0.0` / peer `^2.0.0` 未随 3.0.0 bump（安装解析 kernel 2.x = 双实例风险重现，appshell 2.0.1 事故同款）；修=workspace:^3.0.0 / ^3.0.0（check-pkg-consistency 守卫 CI 同步复绿）。3.0.0 建议直接跳过安装、升级 3.0.1
+
 # [3.0.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@2.9.1...@republicroad/seal-appshell@3.0.0) (2026-12-12)
 
 verdict-022 执行件：UDF 万能容器退役 + roster/current_date 专用节点拆除（appshell 2.4.0-2.9.1 期间零改动未随发，本版直接对齐 kernel 3.0.0）。
