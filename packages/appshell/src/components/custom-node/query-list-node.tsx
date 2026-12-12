@@ -400,7 +400,7 @@ export const queryListNode = createSpecNode({
   shortDescription: '在服务端名单中查询某个值(支持多个查询实例)',
   icon: <ShieldSearchIcon className='size-4' />,
   generateNode: ({ index }) => ({
-    name: `roster${index}`,
+    name: `查询名单 ${index}`, // M6a：默认名中文化（画布可读性；kind/$call token 不动）
     config: {
       locked: true,
       inputField: null,

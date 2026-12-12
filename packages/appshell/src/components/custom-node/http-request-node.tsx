@@ -583,7 +583,7 @@ export const httpRequestNode = createSpecNode({
   shortDescription: '发起 HTTP 请求并返回响应(status / headers / body)，支持多个并行请求实例',
   icon: <GlobeIcon className='size-4' />,
   generateNode: ({ index }) => ({
-    name: `${KIND}${index}`,
+    name: `HTTP 请求 ${index}`, // M6a：默认名中文化（画布可读性；kind/$call token 不动）
     config: {
       locked: true,
       inputField: null,
