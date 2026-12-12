@@ -214,29 +214,29 @@ directive 未覆盖**=check-pkg-consistency 主版本守卫——appshell 删公
 - **M5 发版**：双包 3.0.0 + verdict 知会（宿主零代码迁移，升级依赖即生效；其侧收尾=
   sample graph 改写细粒度终态示范 + e2e 升「类型不存在」门禁 + namespace-gate UDF
   特判防御性保留 + M4b 两项裁定的 verdict-022 补记）
-- **M6 重写（2026-12-12 架构裁定：roster 名单节点迁 verdict 宿主化——原「roster→query_list
-  全链改名」取消被迁移消解）**：
-  **诊断**：名单查询节点是纯 verdict 领域业务（group/scope/value 三元组+/api/rosters
-  名单契约）却长在 appshell（领域无关挂载/皮肤层）=分层违例；dedicatedFunctionRegistry
-  roster 接管条目=框架层为宿主业务开洞的补丁。五域对象卡（verdict.phone 等）已示范
-  正确形态=领域节点宿主 customNodes 下发。
-  **接口审查：零缺口**——kernel 面（GraphNode/CodeEditor/useDecisionGraphState·Actions/
-  jsonSchemaToVariableType）全经 @republicroad/seal-editor 导出；spec 工厂
-  createSpecNode/uid 经 seal-appshell 导出（五域同款路径）；UI 面宿主自有
-  reui/base-ui；数据面 roster-source 本就属宿主后端契约（setRosterSource 注入
-  是绕路形态）。
-  **verdict 侧（主实施，~0.5-1 天）**：新建 roster customNode——**kind='roster'
-  同名 spec=存量图零迁移**；roster source 直连自家后端；UI 五域同款。
-  **appshell 侧（~2h，随 3.0.0 同车 BREAKING）**：删 query-list-node.tsx /
-  roster-source.ts / dedicatedFunctionRegistry roster 条目 / index 导出。
-  原案（roster→query_list 全链改名+迁移清单）作废归档——kind 同名 spec 方案
-  使「verdict 生产图迁移/草稿恢复链过迁移/接管判定同步」三问题结构性消失
+- **M6 终版（2026-12-13 verdict-022 勘误版+追加裁定取代 12-12 宿主化迁移方案）**：
+  verdict-022 追加裁定=**roster 内置节点同批拆除（不迁宿主）**——考古证据链：
+  verdict 普查 kind:"roster"=0 / config 含 roster=0 / verdict-009 中性查询节点立法
+  已被 verdict-010 名单 v2 资产化实质取代（现役名单建模面=verdict.list scoped 容器卡
+  +批次 151 list_match_check 宿主专用节点 spec 双面）——**roster 节点从未承担职责
+  （死代码），宿主化迁移方案（kind 同名 spec 保兼容）是多余的敬畏，作废**。
+  12-12 接口审查结论仍有效（依赖面勘定=拆除面清单）：删 queryListNode（kind:"roster"）
+  / QueryListTab / dedicatedFunctionRegistry 接管条目（functionName:"roster"+
+  tester hasProps(['roster'])）/ roster-source.ts（getRosterSource·setRosterSource）/
+  index 导出——与 UDF 拆除（A/B）同版执行；动态名单执行链（list_match 工具+
+  list-store kind-aware+动态层）不受影响（只拆建模节点不动工具与执行引擎）；
+  「名单逻辑由业务方按需实现（自建 pack/verdict.list 域容器）」=verdict-022 追加
+  立法原文
 - **M8 current_date 专用节点退役（2026-12-12 用户裁断：http/crypto 两节点已够调试）**——
   appshell 删 current-date-node.tsx + dedicatedFunctionRegistry 条目（functionName:
   'current_date'/tester 名称命中）+ 导出；分层拆除：L1 入口死（面板卡/⌘K/搜索消失）/
   L2 运行时=引擎算子 'current_date' 属引擎侧注册（appshell 删 spec 不删算子——存量图
   $call 保留仍可执行，节点卡回落通用容器编辑）；引擎算子删除=verdict 引擎会话另议；
-  存量普查项：verdict 生产/示例图 current_date 节点数量（回落体验评估）
+  存量普查项：verdict 生产/示例图 current_date 节点数量（回落体验评估）；
+  **引擎侧已退役实证（12-11 勘定）**：verdict apps/api/src/udf/retired-operators.ts
+  将 current_date 归 debugui 退役集合（依赖服务器处理时间不可重放——违可重放原则）
+  ——appshell 删专用节点=对齐引擎现状（补完 UI 在/算子已退役的不一致）；
+  KERNEL_BUILTIN_NAMESPACES 的 current_date 条目同步=verdict 引擎会话确认项
 - **M7 业务状态清理：@deprecated 迁移尾巴删除（2026-12-12 「编辑器不保留业务状态」审查新增，3.0 窗口顺车）**——
   全量审查判定（业务状态=依赖宿主后端契约/宿主数据的代码）：唯一真业务状态=roster
   三件套（M6 已裁定迁 verdict ✓）；/api 三缺省（schema/graphs/simulate）为可覆盖
