@@ -17,9 +17,7 @@ import {
   createGraphsHttpAdapter,
   createIndexedDbAdapter,
   cryptoNode,
-  currentDateNode,
   httpRequestNode,
-  queryListNode,
   restoreVersion,
   useTheme,
 } from '@republicroad/seal-appshell';
@@ -447,9 +445,9 @@ export const GraphPlayground: React.FC = () => {
                 run: () => void onServerExecute(),
               },
             ]}
-            allowedNamespaces={new Set(['http_request', 'roster', 'crypto', 'current_date'])}
+            allowedNamespaces={new Set(['http_request', 'crypto'])}
             onChange={setGraph}
-            customNodes={[httpRequestNode, queryListNode, cryptoNode, currentDateNode]}
+            customNodes={[httpRequestNode, cryptoNode]}
             diffBaseline={diffBase ? (diffBase.content as any) : undefined}
             disabled={diffBase ? true : undefined}
             simulateHandler={createExecuteSimulate(import.meta.env.VITE_DEMO_SERVER_URL ?? 'http://localhost:8787')}
