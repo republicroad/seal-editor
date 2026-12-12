@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.9.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@2.9.0...@republicroad/seal-appshell@2.9.1) (2026-12-11)
+
+### Bug Fixes
+
+- **shell:** 专用节点默认名中文化（M6a）——画布新节点默认名 rosterN/http_requestN 为英文数据域名/长 token（画布可读性痛点）→「查询名单 N」/「HTTP 请求 N」；kind/$call token 不动（roster→query_list 跨仓改名属批 5 3.0.0 M6）
+
 # [2.9.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@2.3.0...@republicroad/seal-appshell@2.9.0) (2026-12-10)
 
 （2.4.0-2.8.0 期间 appshell 零改动未随发；本版=kernel 2.9.0 配套）
