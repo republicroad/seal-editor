@@ -231,6 +231,13 @@ directive 未覆盖**=check-pkg-consistency 主版本守卫——appshell 删公
   roster-source.ts / dedicatedFunctionRegistry roster 条目 / index 导出。
   原案（roster→query_list 全链改名+迁移清单）作废归档——kind 同名 spec 方案
   使「verdict 生产图迁移/草稿恢复链过迁移/接管判定同步」三问题结构性消失
+- **M7 业务状态清理：@deprecated 迁移尾巴删除（2026-12-12 「编辑器不保留业务状态」审查新增，3.0 窗口顺车）**——
+  全量审查判定（业务状态=依赖宿主后端契约/宿主数据的代码）：唯一真业务状态=roster
+  三件套（M6 已裁定迁 verdict ✓）；/api 三缺省（schema/graphs/simulate）为可覆盖
+  参考实现非业务；专用节点族 http/crypto/current_date 零后端契约=引擎算子表单投影
+  保留（verdict-022 维持）。本项删本仓自有 @deprecated ×3：expression-store
+  moveRows 兼容别名 / dt-store JdmUiMode deprecated 类型 / custom-function-schema
+  位置数组种子产出器（ADR-015 前形态零消费方）——BREAKING 攒 3.0 立法兑现
 - **M6a 专用节点默认名中文化（展示层，2026-12-11 用户裁断 http_request 保留后并入）**：
   roster1→「查询名单 1」、http_request1→「HTTP 1」——画布可读性正解=默认名
   （token 画布不可见）；http_request token **维持 verdict-022 保留裁定**
