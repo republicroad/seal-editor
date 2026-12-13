@@ -86,12 +86,18 @@ export const GraphComponents: React.FC<GraphComponentsProps> = React.memo(({ inp
     return initialGroups;
   }, [customComponents, customNodes]);
 
+  // 批 8 · 组件搜索本地化名匹配：匹配面=渲染词面（zh 名可搜——verdict 生产实测）
+  const localizedOf = (el: NodeSpecification) => ({
+    name: resolveSpecificationDisplayName(el, t),
+    description: resolveSpecificationShortDescription(el, t),
+  });
+
   const groups = useMemo<Record<string, NodeSpecification[]>>(() => {
     return Object.keys(innerGroups).reduce((acc, key) => {
       return {
         ...acc,
         [key]: (innerGroups[key] || []).filter(
-          (el) => !(search?.trim?.().length > 0) || matchComponent(el, search) !== null,
+          (el) => !(search?.trim?.().length > 0) || matchComponent(el, search, localizedOf(el)) !== null,
         ),
       };
     }, {});
@@ -127,7 +133,7 @@ export const GraphComponents: React.FC<GraphComponentsProps> = React.memo(({ inp
                 groups['core']?.length > 0 && (
                   <React.Fragment key={group}>
                     {(groups['core'] || []).map((node) => {
-                      const matched = search?.trim?.() ? matchComponent(node, search) : null;
+                      const matched = search?.trim?.() ? matchComponent(node, search, localizedOf(node)) : null;
                       return (
                         <React.Fragment key={'kind' in node ? (node.kind as string) : node.type}>
                           <DragDecisionNode

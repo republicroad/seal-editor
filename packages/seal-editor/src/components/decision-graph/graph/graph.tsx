@@ -657,6 +657,8 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
                 'minimap.ariaLabel': t('dg.minimap.label'),
                 'node.a11yDescription.default': t('dg.a11y.pressEnter'),
                 'node.a11yDescription.keyboardDisabled': t('dg.a11y.pressEnter'),
+                'edge.a11yDescription.default': t('dg.a11y.pressEnterEdge'),
+                'controls.interactive.ariaLabel': t('dg.controls.toggleInteractive'),
               }}
               onNodesChange={handleRoutedNodesChange}
               onEdgesChange={graphActions.handleEdgesChange}

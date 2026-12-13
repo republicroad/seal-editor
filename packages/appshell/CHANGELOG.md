@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.4.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.3.0...@republicroad/seal-appshell@3.4.0) (2026-12-14)
+
+verdict Phase 1 上游余项随车（roster 化石清 + 批 7 导出收尾）。
+
+### Features
+
+- **vh:** `computeUnifiedPatch` / `UnifiedPatchResult` / `DIFF_LINE_GUARD` / `DIFF_CONTEXT_LINES` 公开导出（批 7 行级 diff 复勘收尾）——宿主（verdict）listVersions 相邻版本对经 kernel `computeGraphDiff` + 本函数算 `diffs`/`diffContents` 双 prop 下发，VersionHistoryPanel 行级视图接线工具面齐备
+
+### Chores
+
+- **schema:** 内置样例目录常量删除 roster namespace 条目（ADR-026 M6 后化石——3.0.1 走查立案的顺手段；不影响运行时，8 条目余）
+- **css:** `custom-node.module.css` 删 `.rosterRowValue` 死类（queryListNode 拆除后零引用）
+
 # [3.3.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.2.2...@republicroad/seal-appshell@3.3.0) (2026-12-14)
 
 内置节点汉化（verdict 终审定稿·21 键）随车——DefaultShellHeader 两处收口。

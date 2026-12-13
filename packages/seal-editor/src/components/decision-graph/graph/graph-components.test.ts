@@ -26,6 +26,16 @@ describe('matchComponent (L6 面板搜索索引)', () => {
     expect(matchComponent(spec(), '自定义')).toEqual([]);
   });
 
+  test('本地化名匹配（批 8 · verdict 实测）：zh 名/描述经 localized 参数命中 -> []', () => {
+    const el = spec({ displayName: 'Decision table', shortDescription: 'Rules spreadsheet' });
+    expect(matchComponent(el, '决策表', { name: '决策表', description: '规则表格' })).toEqual([]);
+    expect(matchComponent(el, '规则表格', { name: '决策表', description: '规则表格' })).toEqual([]);
+    // 未传 localized 时英文词面仍命中（en 回归锚）
+    expect(matchComponent(el, 'decision table')).toEqual([]);
+    // localized 与 query 无关时不误命中
+    expect(matchComponent(el, '决策表', { name: '表达式', description: '字段映射' })).toBeNull();
+  });
+
   test('internal tool name hits via searchKeywords -> matched keyword terms', () => {
     const el = spec({ searchKeywords: ['id_card', '身份证实名认证', 'id_card_validity'] });
     expect(matchComponent(el, 'id_card')).toEqual(['id_card', 'id_card_validity']);

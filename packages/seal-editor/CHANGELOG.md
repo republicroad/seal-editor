@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.6.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.5.0...@republicroad/seal-editor@3.6.0) (2026-12-14)
+
+verdict Phase 1 上游余项（搜索本地化名匹配 + xyflow aria 残余收口）。
+
+### Features
+
+- **graph:** 组件面板搜索匹配面纳入本地化名/描述——`matchComponent` 新增可选 `localized` 参数（`{ name, description }`，调用方经 resolver 传入），zh 界面输入审定中文名（决策表/表达式…）即可命中节点（verdict 生产实测：搜索仍匹配静态英文 displayName，zh 词面不可搜）；en 词面并行命中不回归（回归锚测试）
+- **i18n:** xyflow `ariaLabelConfig` 残余两键收口——`edge.a11yDescription.default`（按回车或空格选中连线…）+ `controls.interactive.ariaLabel`（切换交互性）；至此 ariaLabelConfig 十键中六键汉化（controls 容器/三钮/minimap/node 两版/edge/interactive），`node.a11yDescription.ariaLiveMessage` 为 xyflow 运行时拼接无静态缺省（不可配词，保持内建）
+
+### 待核复核（verdict 清单项）
+
+- Enable graph / Mini Map：3.3.0 已键名归位 `dg.header.enableGraph`/`dg.minimap.label`（zh=启用决策图/小地图与审定一致）+ dist 在架可验
+- 落图去重序号：3.4.0 已上架（useNodeAdd 回填空洞去重）——verdict 生产实测同名全畅通为 3.3.x caret 旧行为，升 ^3.6.0 即得
+
 # [3.5.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.4.0...@republicroad/seal-editor@3.5.0) (2026-12-14)
 
 图内节点名唯一性校验（zen-engine `$.nodes["节点名"]` 引用语义——节点名是程序化

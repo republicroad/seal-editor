@@ -146,17 +146,6 @@
   gap: 2px;
 }
 
-.rosterRowValue {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-  font-size: 12px;
-  line-height: 18px;
-}
-
 .listAdd {
   flex: none;
   padding: 8px;
