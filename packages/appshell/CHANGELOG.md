@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.2.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.1.0...@republicroad/seal-appshell@3.2.0) (2026-12-13)
+
+### Features
+
+- **shell:** VersionHistoryPanel 保留策略徽标（retention UI / 批 6 C）——行 badge 三态：永久保留（pinnedForever）/手动保留（manualKeep）/自动保留（autoKeep）；数字不写死（宿主 RETENTION_BY_PLAN 分层调档全站跟随）。`VersionHistoryEntry` 增可选 `retention` 字段，未下发不渲染（向后兼容）
+
 # [3.1.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.0.1...@republicroad/seal-appshell@3.1.0) (2026-12-13)
 
 ### Features
