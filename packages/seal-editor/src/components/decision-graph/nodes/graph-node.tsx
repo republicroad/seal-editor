@@ -14,6 +14,7 @@ import { useDecisionGraphActions, useDecisionGraphState, useNodeDiff } from '../
 import type { DecisionNodeProps } from './decision-node';
 import { DecisionNode } from './decision-node';
 import type { MinimalNodeSpecification } from './specifications/specification-types';
+import { resolveSpecificationDisplayName } from './specifications/specification-types';
 
 export type GraphNodeProps = {
   id: string;
@@ -165,7 +166,7 @@ export const GraphNode = React.forwardRef<HTMLDivElement, GraphNodeProps>(
           disabled={disabled}
           icon={specification.icon}
           color={specification.color}
-          type={specification.displayName}
+          type={resolveSpecificationDisplayName(specification, t)}
           helper={helper}
           name={name}
           actions={actions}

@@ -14,8 +14,10 @@ export const switchSpecification: NodeSpecification<NodeSwitchData> = {
   type: NodeKind.Switch,
   icon: <SplitIcon size='1em' />,
   displayName: 'Switch',
+  displayNameKey: 'dg.node.switch.name',
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions/switch',
   shortDescription: 'Conditional branching',
+  descriptionKey: 'dg.node.switch.desc',
   color: NodeColor.Purple,
   getDiffContent: (current, previous) => {
     return diffSwitchContent(current, previous);

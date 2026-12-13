@@ -125,7 +125,7 @@ export const DefaultShellHeader: React.FC<DefaultShellHeaderProps> = ({
         <Switch
           checked={enabled}
           disabled={disabled || !onEnabledChange}
-          aria-label={t('shell.enableGraph')}
+          aria-label={t('dg.header.enableGraph')}
           onCheckedChange={(checked) => onEnabledChange?.(checked)}
         />
         {title != null && <span className='truncate text-sm font-medium'>{title}</span>}
@@ -156,8 +156,8 @@ export const DefaultShellHeader: React.FC<DefaultShellHeaderProps> = ({
                 <Button
                   variant='ghost'
                   size='icon-sm'
-                  aria-label='More options'
-                  title='More options'
+                  aria-label={t('dg.header.moreOptions')}
+                  title={t('dg.header.moreOptions')}
                   disabled={disabled}
                 >
                   <MoreHorizontalIcon />

@@ -24,8 +24,10 @@ export const functionSpecification: NodeSpecification<NodeFunctionData> = {
   type: NodeKind.Function,
   icon: <Typography.Text style={{ color: 'white', fontSize: 'inherit' }}>JS</Typography.Text>,
   displayName: 'Function',
+  displayNameKey: 'dg.node.function.name',
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions/functions',
   shortDescription: 'Javascript lambda',
+  descriptionKey: 'dg.node.function.desc',
   color: NodeColor.Orange,
   renderTab: ({ id }) => <TabFunction id={id} />,
   getDiffContent: (current, previous): any => {

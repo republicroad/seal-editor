@@ -34,8 +34,10 @@ export const decisionTableSpecification: NodeSpecification<NodeDecisionTableData
   type: NodeKind.DecisionTable,
   icon: <Grid3x3Icon size='1em' />,
   displayName: 'Decision table',
+  displayNameKey: 'dg.node.decisionTable.name',
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions/decision-tables',
   shortDescription: 'Rules spreadsheet',
+  descriptionKey: 'dg.node.decisionTable.desc',
   renderTab: ({ id }) => <TabDecisionTable id={id} />,
   getDiffContent: (current, previous) => {
     return produce(current, (draft) => {

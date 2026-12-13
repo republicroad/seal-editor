@@ -648,6 +648,16 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
               nodesConnectable={!disabled && !canvasLocked}
               nodesDraggable={!disabled && !canvasLocked}
               edgesReconnectable={!disabled && !canvasLocked}
+              /* 内置节点汉化：xyflow 内建 aria 文案经 ariaLabelConfig 同源汉化（controls 容器/三钮/minimap/节点选中读屏） */
+              ariaLabelConfig={{
+                'controls.ariaLabel': t('dg.controls.panel'),
+                'controls.zoomIn.ariaLabel': t('dg.controls.zoomIn'),
+                'controls.zoomOut.ariaLabel': t('dg.controls.zoomOut'),
+                'controls.fitView.ariaLabel': t('dg.controls.fitView'),
+                'minimap.ariaLabel': t('dg.minimap.label'),
+                'node.a11yDescription.default': t('dg.a11y.pressEnter'),
+                'node.a11yDescription.keyboardDisabled': t('dg.a11y.pressEnter'),
+              }}
               onNodesChange={handleRoutedNodesChange}
               onEdgesChange={graphActions.handleEdgesChange}
               onConnectEnd={onConnectEnd}
@@ -665,24 +675,24 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
               onEdgeMouseLeave={() => graphActions.setHoveredEdgeId(null)}
             >
               <Controls showInteractive={false}>
-                {/* 批 6 B：缩放三钮自渲染（aria 走 i18n——xyflow 内建钮 aria 为英文硬编码） */}
+                {/* 缩放三钮自渲染（aria 走审定 i18n 键；xyflow 内建钮 aria 经 ariaLabelConfig 同源汉化） */}
                 <ControlButton
-                  title={t('dg.zoomIn')}
-                  aria-label={t('dg.zoomIn')}
+                  title={t('dg.controls.zoomIn')}
+                  aria-label={t('dg.controls.zoomIn')}
                   onClick={() => reactFlowInstance.current?.zoomIn()}
                 >
                   <PlusIcon />
                 </ControlButton>
                 <ControlButton
-                  title={t('dg.zoomOut')}
-                  aria-label={t('dg.zoomOut')}
+                  title={t('dg.controls.zoomOut')}
+                  aria-label={t('dg.controls.zoomOut')}
                   onClick={() => reactFlowInstance.current?.zoomOut()}
                 >
                   <MinusIcon />
                 </ControlButton>
                 <ControlButton
-                  title={t('dg.fitView')}
-                  aria-label={t('dg.fitView')}
+                  title={t('dg.controls.fitView')}
+                  aria-label={t('dg.controls.fitView')}
                   onClick={() => reactFlowInstance.current?.fitView()}
                 >
                   <ExpandIcon />
@@ -715,7 +725,7 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
               {/* 批 6 A：MiniMap 移至 bottom-right——与 Controls（bottom-left）同锚叠放致
                   控制条五钮全部不可点（verdict 3.0.x 走查实证 elementFromPoint 命中
                   minimap-svg）；xyflow 惯例位=MiniMap 右下、Controls 左下 */}
-              <MiniMap pannable zoomable position='bottom-right' ariaLabel={t('dg.minimap')} />
+              <MiniMap pannable zoomable position='bottom-right' ariaLabel={t('dg.minimap.label')} />
               <Background id={id} color='var(--border)' gap={20} />
               {!focusMode && <GraphCanvasToolbar />}
               {!focusMode && <NodeInspector />}

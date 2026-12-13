@@ -27,9 +27,11 @@ export const inputSpecification: NodeSpecification<NodeInputData> = {
   type: NodeKind.Input,
   icon: <ArrowRightToLineIcon size='1em' />,
   displayName: 'Request',
+  displayNameKey: 'dg.node.request.name',
   color: NodeColor.Green,
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions',
   shortDescription: 'Provides input context',
+  descriptionKey: 'dg.node.request.desc',
   generateNode: () => ({
     name: 'request',
     content: {

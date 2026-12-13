@@ -7,7 +7,12 @@ import { useT } from '../../../theming/i18n';
 import { Input } from '../../primitives';
 import { useDecisionGraphState } from '../context/dg-store.context';
 import { DecisionNode } from '../nodes/decision-node';
-import { NodeKind, type NodeSpecification } from '../nodes/specifications/specification-types';
+import {
+  NodeKind,
+  type NodeSpecification,
+  resolveSpecificationDisplayName,
+  resolveSpecificationShortDescription,
+} from '../nodes/specifications/specification-types';
 import { nodeSpecification } from '../nodes/specifications/specifications';
 import { matchComponent } from './component-search';
 
@@ -189,7 +194,14 @@ const DragDecisionNode: React.FC<
   {
     specification: Pick<
       NodeSpecification,
-      'color' | 'icon' | 'displayName' | 'shortDescription' | 'searchKeywords' | 'meta'
+      | 'color'
+      | 'icon'
+      | 'displayName'
+      | 'displayNameKey'
+      | 'shortDescription'
+      | 'descriptionKey'
+      | 'searchKeywords'
+      | 'meta'
     >;
     /** L6：经 searchKeywords（内部工具名等）命中时的高亮词条——替换 shortDescription 徽标展示 */
     matchedKeywords?: string[];
@@ -197,6 +209,7 @@ const DragDecisionNode: React.FC<
     collapsed?: boolean;
   } & React.HTMLAttributes<HTMLDivElement>
 > = ({ specification, matchedKeywords, disabled = false, collapsed, ...props }) => {
+  const t = useT();
   const originBadge = specification.meta ? ORIGIN_BADGE[specification.meta.origin] : undefined;
   return (
     <div
@@ -218,13 +231,13 @@ const DragDecisionNode: React.FC<
           compactMode
           color={specification.color}
           icon={specification.icon}
-          name={collapsed ? undefined : (specification.displayName as string)}
+          name={collapsed ? undefined : resolveSpecificationDisplayName(specification, t)}
           type={
             collapsed
               ? undefined
               : matchedKeywords && matchedKeywords.length > 0
                 ? matchedKeywords.slice(0, 3).join(' · ')
-                : specification.shortDescription
+                : resolveSpecificationShortDescription(specification, t)
           }
         />
       </div>

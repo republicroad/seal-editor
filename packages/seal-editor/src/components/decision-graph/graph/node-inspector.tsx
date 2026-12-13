@@ -8,6 +8,7 @@ import { useT } from '../../../theming/i18n';
 import { Button } from '../../primitives';
 import { useDecisionGraphState } from '../context/dg-store.context';
 import { resolveCustomNode } from '../nodes/resolve-custom-node';
+import { resolveSpecificationDisplayName } from '../nodes/specifications/specification-types';
 import { nodeSpecification } from '../nodes/specifications/specifications';
 
 /**
@@ -80,7 +81,7 @@ export const NodeInspector: React.FC = () => {
             <span className='truncate text-xs font-medium'>{selected.name}</span>
             {selected.type !== 'customNode' && (
               <Badge variant='secondary' size='xs' className='w-fit max-w-full truncate'>
-                {String((specification as { displayName?: React.ReactNode } | undefined)?.displayName ?? '')}
+                {specification ? resolveSpecificationDisplayName(specification as never, t) : ''}
               </Badge>
             )}
           </div>

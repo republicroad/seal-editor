@@ -8,6 +8,7 @@ import { useSealPortalContainer } from '../../../theming/portal-context';
 import { useDecisionGraphActions, useDecisionGraphState } from '../context/dg-store.context';
 import type { CustomNodeSpecification } from '../nodes/custom-node';
 import type { NodeSpecification } from '../nodes/specifications/specification-types';
+import { resolveSpecificationDisplayName } from '../nodes/specifications/specification-types';
 import { fuzzySubsequence } from './component-search';
 
 type CommandItem = {
@@ -73,7 +74,8 @@ export const GraphCommandMenu: React.FC<{
       return {
         id: `add:${kind ?? type}`,
         group: 'add' as const,
-        label: String(specification.displayName ?? type),
+        // custom 节点名=用户数据不译；内置规格走审定 i18n 键
+        label: isCustom ? String(specification.displayName ?? type) : resolveSpecificationDisplayName(specification, t),
         icon: specification.icon,
         keywords: `${type} ${kind ?? ''} ${specification.shortDescription ?? ''} add`,
         run: () => {

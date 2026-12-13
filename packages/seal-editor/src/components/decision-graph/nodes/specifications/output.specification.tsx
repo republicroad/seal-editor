@@ -24,8 +24,10 @@ export const outputSpecification: NodeSpecification<NodeOutputData> = {
   icon: <ArrowRightFromLineIcon size='1em' />,
   color: NodeColor.Green,
   displayName: 'Response',
+  displayNameKey: 'dg.node.response.name',
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions',
   shortDescription: 'Outputs the context',
+  descriptionKey: 'dg.node.response.desc',
   generateNode: () => ({ name: 'response', content: { schema: '' } }),
   renderTab: ({ id }) => <TabJsonSchema id={id} type={'output'} />,
   renderNode: ({ id, data, selected, specification }) => {

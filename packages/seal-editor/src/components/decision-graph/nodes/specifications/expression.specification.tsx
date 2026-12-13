@@ -40,8 +40,10 @@ export const expressionSpecification: NodeSpecification<NodeExpressionData> = {
   type: NodeKind.Expression,
   icon: <HashIcon size='1em' />,
   displayName: 'Expression',
+  displayNameKey: 'dg.node.expression.name',
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions/expression',
   shortDescription: 'Mapping utility',
+  descriptionKey: 'dg.node.expression.desc',
   renderTab: ({ id }) => <TabExpression id={id} />,
   getDiffContent: (current, previous) => {
     const newContent = produce(current, (draft) => {
