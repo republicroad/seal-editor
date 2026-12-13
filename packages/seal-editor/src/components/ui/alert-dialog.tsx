@@ -48,7 +48,11 @@ function AlertDialogContent({
         data-size={size}
         className={cn(
           // box-border: portaled nodes live outside .seal-root preflight scope (HK-14).
-          'group/alert-dialog-content box-border fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none transition-[opacity,transform] duration-200 data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
+          // P2（verdict 走查）：data-[size=default]:sm:max-w-lg 复合变体 Tailwind 不编译——
+          // DOM 有类名无规则致 w-full 满宽（1280 视口 ~1236px 实证）。JS 层条件拼静态类。
+          size === 'sm'
+            ? 'group/alert-dialog-content box-border fixed top-[50%] left-[50%] z-50 grid w-full max-w-xs -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none transition-[opacity,transform] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0'
+            : 'group/alert-dialog-content box-border fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] sm:max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none transition-[opacity,transform] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
           className,
         )}
         {...props}

@@ -588,15 +588,12 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
 
                 if (selectedNodes.length > 0) {
                   const length = selectedNodes.length;
-                  const text = length > 1 ? 'nodes' : 'node';
                   modal.confirm({
                     icon: null,
-                    title: `Delete ${text}`,
-                    content: (
-                      <Typography.Text>
-                        Are you sure you want to delete {length > 1 ? `${length} ${text}` : text}?
-                      </Typography.Text>
-                    ),
+                    title: t('dg.node.deleteNode'),
+                    content: t('dg.node.deleteNodesConfirm', { count: length }),
+                    okText: t('common.ok'),
+                    cancelText: t('common.cancel'),
                     okButtonProps: { danger: true },
                     onOk: () => {
                       if (selectedEdges.length > 0) {

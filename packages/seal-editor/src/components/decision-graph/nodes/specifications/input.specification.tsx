@@ -9,7 +9,7 @@ import { platform } from '../../../../helpers/platform';
 import { type inputNodeSchema } from '../../../../helpers/schema';
 import { useT } from '../../../../theming/i18n';
 import { App } from '../../../primitives';
-import { Button, Typography } from '../../../primitives';
+import { Button } from '../../../primitives';
 import { SpacedText } from '../../../spaced-text';
 import { useDecisionGraphActions, useDecisionGraphState } from '../../context/dg-store.context';
 import type { Diff, DiffMetadata } from '../../dg-types';
@@ -79,11 +79,9 @@ export const inputSpecification: NodeSpecification<NodeInputData> = {
               modal.confirm({
                 icon: null,
                 title: t('dg.node.deleteNode'),
-                content: (
-                  <Typography.Text>
-                    Are you sure you want to delete <Typography.Text strong>{data.name}</Typography.Text> node.
-                  </Typography.Text>
-                ),
+                content: t('dg.node.deleteNodeConfirm', { name: String(data.name ?? '') }),
+                okText: t('common.ok'),
+                cancelText: t('common.cancel'),
                 okButtonProps: { danger: true },
                 onOk: () => graphActions.removeNodes([id]),
               }),

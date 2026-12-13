@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.6.2](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.6.1...@republicroad/seal-editor@3.6.2) (2026-12-14)
+
+verdict 3.6.1 生产走查三项（P0 编排阻塞 + P1 汉化收官 + P2 弹窗布局）。
+
+### Bug Fixes
+
+- **graph（P0）:** 落图去重名册改取 decisionGraph 模型层——3.6.1 名册取 `reactFlowInstance.getNodes()`，而真实 ReactFlow 内部节点的 `name` 不在顶层（在 `data.name`）→ 名册恒空 → `uniquifyNodeName` 静默失效（palette 拖放两同名节点→保存闸 422 生产实证）。`useNodeAdd` 与 `pasteNodes`（剪贴板路径同病）名册源与 `duplicateNodes` 统一为 store 模型层；use-node-add 测试改 store 驱动 + instance mock 按真实 RF 形状（data.name）构造——修正「测试绿生产红」失真
+- **i18n（P1）:** 删除确认弹窗汉化收官——三处正文硬编码英文（节点卡/输入节点卡/多选 Del）接 `dg.node.deleteNodeConfirm`（确定删除节点「{{name}}」吗？）/`dg.node.deleteNodesConfirm`（确定删除 {{count}} 个节点吗？）；多选 Del 的 title `Delete nodes` 同步接 `dg.node.deleteNode`；ConfirmHost 默认按钮 fallback 走词典（`common.cancel` 取消 / `common.ok` 确定）
+- **ui（P2）:** 确认弹窗满宽修复——AlertDialogContent 的 `data-[size=default]:sm:max-w-lg` 复合变体 Tailwind 不编译（DOM 有类名无规则 → `w-full` 满宽，1280 视口 ~1236px 实证）；改 JS 层条件拼静态类（`sm:max-w-lg` / size=sm `max-w-xs`），居中 + 适度宽度
+
+### Tests
+
+- use-node-add 7 用例重写为 store 驱动（名册源修正回归锚，kernel 732 绿 / appshell 249 绿）
+
 # [3.6.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.6.0...@republicroad/seal-editor@3.6.1) (2026-12-14)
 
 ### Bug Fixes

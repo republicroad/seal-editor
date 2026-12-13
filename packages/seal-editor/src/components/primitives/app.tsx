@@ -11,6 +11,8 @@ import {
 import { cn } from '#lib/utils';
 import * as React from 'react';
 
+import { useT } from '../../theming/i18n';
+
 export interface ConfirmOptions {
   icon?: React.ReactNode;
   title?: React.ReactNode;
@@ -63,6 +65,7 @@ const AppContext = React.createContext<AppContextValue>({
 });
 
 export const ConfirmHost: React.FC = () => {
+  const t = useT();
   const [items, setItems] = React.useState<ConfirmItem[]>(confirmState.items);
   React.useEffect(() => {
     confirmState.listeners.add(setItems);
@@ -87,7 +90,7 @@ export const ConfirmHost: React.FC = () => {
                   closeConfirm(item.id);
                 }}
               >
-                {item.cancelText ?? 'Cancel'}
+                {item.cancelText ?? t('common.cancel')}
               </AlertDialogCancel>
               <AlertDialogAction
                 variant={item.okButtonProps?.danger ? 'destructive' : 'default'}
@@ -96,7 +99,7 @@ export const ConfirmHost: React.FC = () => {
                   closeConfirm(item.id);
                 }}
               >
-                {item.okText ?? 'OK'}
+                {item.okText ?? t('common.ok')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

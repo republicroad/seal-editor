@@ -256,6 +256,8 @@ export const en = {
   'dg.node.documentation': 'Documentation',
   'dg.node.duplicate': 'Duplicate',
   'dg.node.deleteNode': 'Delete node',
+  'dg.node.deleteNodeConfirm': 'Are you sure you want to delete "{{name}}"?',
+  'dg.node.deleteNodesConfirm': 'Are you sure you want to delete {{count}} nodes?',
   'dg.schema.formatCode': 'Format code',
   'dg.schema.importFromJson': 'Import from JSON',
   'dg.excel.wrapQuotes': 'Wrap value in quotes',

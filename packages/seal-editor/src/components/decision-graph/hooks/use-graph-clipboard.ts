@@ -101,12 +101,10 @@ export const useGraphClipboard = (
       } as XYPosition;
 
       // 复制粘贴与 palette 落图同语义：缺省名撞车回填序号（verdict 实测裁定——
-      // 复制路径此前原 name 直拷，配保存闸后重名即 422 阻断编排）
+      // 复制路径此前原 name 直拷，配保存闸后重名即 422 阻断编排）。
+      // 名册取自 decisionGraph 模型层（RF getNodes() 顶层无 name——同 useNodeAdd 修正）。
       const takenNames = new Set(
-        reactFlow.current
-          .getNodes()
-          .map((n) => String((n as { name?: string }).name ?? '').trim())
-          .filter(Boolean),
+        (raw?.stateStore.getState().decisionGraph?.nodes ?? []).map((n) => String(n.name ?? '').trim()).filter(Boolean),
       );
       const nodes = clipboardData.nodes.map((n: DecisionNode) => {
         const position: XYPosition = {
@@ -168,7 +166,7 @@ export const useGraphClipboard = (
     } catch {
       toast.error('Failed to paste from clipboard');
     }
-  }, [reactFlow, wrapper]);
+  }, [reactFlow, wrapper, raw]);
 
   return useMemo(
     () => ({

@@ -5,7 +5,7 @@ import { P, match } from 'ts-pattern';
 
 import { nodeSchema } from '../../../helpers/schema';
 import { useT } from '../../../theming/i18n';
-import type { DecisionGraphStoreType } from '../context/dg-store.context';
+import { type DecisionGraphStoreType, useDecisionGraphRaw } from '../context/dg-store.context';
 import type { DecisionNode } from '../dg-types';
 import { uniquifyNodeName } from '../graph-diagnostics';
 import type { CustomNodeSpecification } from '../nodes/custom-node';
@@ -32,6 +32,7 @@ export const useNodeAdd = ({
   addNodes: DecisionGraphStoreType['actions']['addNodes'];
 }) => {
   const t = useT();
+  const raw = useDecisionGraphRaw();
   const addNodeInner = async (type: string, position?: XYPosition, component?: string) => {
     if (!reactFlowWrapper.current || !reactFlowInstance.current) {
       return;
@@ -96,10 +97,10 @@ export const useNodeAdd = ({
 
     // 落图缺省名去重（3.4.0 语义；批 8 起与复制/粘贴/⌘D 共用 uniquifyNodeName）：
     // 序号是一次性落图行为——作者重命名与删除不做联动维护（名字是纯展示标签）。
+    // 名册取自 decisionGraph 模型层（verdict 生产实测：RF 内部节点 name 不在顶层——
+    // getNodes() 名册恒空致去重静默失效，与 duplicateNodes 同源修正）。
     const existingNames = new Set(
-      (reactFlowInstance.current?.getNodes() || [])
-        .map((n) => (n as { name?: string }).name)
-        .filter((n): n is string => Boolean(n)),
+      (raw?.stateStore.getState().decisionGraph?.nodes ?? []).map((n) => String(n.name ?? '').trim()).filter(Boolean),
     );
     const uniqueName = uniquifyNodeName(newNode.name, existingNames);
     if (uniqueName !== undefined && uniqueName !== newNode.name) {

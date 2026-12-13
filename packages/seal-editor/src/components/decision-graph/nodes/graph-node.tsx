@@ -9,7 +9,7 @@ import { P, match } from 'ts-pattern';
 import { platform } from '../../../helpers/platform';
 import { useT } from '../../../theming/i18n';
 import type { MenuProps } from '../../primitives';
-import { App, Button, Typography } from '../../primitives';
+import { App, Button } from '../../primitives';
 import { SpacedText } from '../../spaced-text';
 import { useDecisionGraphActions, useDecisionGraphState, useNodeDiff } from '../context/dg-store.context';
 import type { DecisionNodeProps } from './decision-node';
@@ -76,11 +76,9 @@ export const GraphNode = React.forwardRef<HTMLDivElement, GraphNodeProps>(
       modal.confirm({
         icon: null,
         title: t('dg.node.deleteNode'),
-        content: (
-          <Typography.Text>
-            Are you sure you want to delete <Typography.Text strong>{name}</Typography.Text> node.
-          </Typography.Text>
-        ),
+        content: t('dg.node.deleteNodeConfirm', { name: name ?? '' }),
+        okText: t('common.ok'),
+        cancelText: t('common.cancel'),
         okButtonProps: { danger: true },
         onOk: () => graphActions.removeNodes([id]),
       });

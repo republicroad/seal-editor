@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import type { ReactFlowInstance, XYPosition } from '@xyflow/react';
 import React, { useContext, useRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,28 +9,38 @@ import { DecisionGraphProvider, DecisionGraphStoreContext } from '../../context/
 import { useNodeAdd } from '../use-node-add';
 
 /**
- * 落图缺省实例名（verdict 实测裁定）：zh 化（与中文徽标同词根）+ 同名回填最小未占用
- * 序号。序号是一次性落图行为——作者重命名与删除不做联动维护；存量图零影响。
+ * 落图缺省实例名（verdict 实测裁定）：zh 化 + 同名回填最小未占用序号。
+ * P0 修正（3.6.2）：名册源=decisionGraph 模型层——真实 ReactFlow 节点的 name
+ * 不在顶层（在 data.name），旧 mock 用顶层 name 导致测试绿生产红的失真——
+ * 本测试 instance mock 按真实形状（不含顶层 name）构造，名册断言全走 store。
  */
 
 type AddFn = (type: string) => Promise<{ name?: string } | undefined>;
 
-const makeInstance = (getNames: () => string[]) =>
+type ContextValue = React.ContextType<typeof DecisionGraphStoreContext>;
+
+let ctx: ContextValue | null = null;
+
+const Probe: React.FC = () => {
+  ctx = useContext(DecisionGraphStoreContext);
+  return null;
+};
+
+const makeInstance = () =>
   ({
-    getNodes: () => getNames().map((name) => ({ id: `rf-${name}`, name, type: 'outputNode' })),
+    // 真实 RF 形状：name 不在顶层（verdict 生产实测根因）——名册不得依赖本返回
+    getNodes: () => [],
     screenToFlowPosition: (p: XYPosition) => p,
   }) as unknown as ReactFlowInstance;
 
-const Harness: React.FC<{
-  getNames: () => string[];
-  locale?: string;
-  addNodes: ReturnType<typeof vi.fn>;
-  capture: (add: AddFn) => void;
-}> = ({ getNames, addNodes, capture }) => {
+const Harness: React.FC<{ locale?: string; addNodes: ReturnType<typeof vi.fn>; capture: (add: AddFn) => void }> = ({
+  addNodes,
+  capture,
+}) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const instanceRef = useRef<ReactFlowInstance | null>(makeInstance(getNames));
-  const ctx = useContext(DecisionGraphStoreContext);
-  if (!ctx) {
+  const instanceRef = useRef<ReactFlowInstance | null>(makeInstance());
+  const inner = useContext(DecisionGraphStoreContext);
+  if (!inner) {
     throw new Error('missing provider');
   }
   const addNode = useNodeAdd({
@@ -49,28 +59,46 @@ const Harness: React.FC<{
 };
 
 const setup = (existingNames: string[], locale?: string) => {
-  const names = [...existingNames];
-  const addNodes = vi.fn((nodes: Array<{ name?: string }>) => {
-    nodes.forEach((n) => {
-      if (n.name) {
-        names.push(n.name);
-      }
+  const addNodes = vi.fn((nodes: Array<{ id?: string; name?: string; type?: string }>) => {
+    // 模拟真 addNodes 入库语义：名册实时（act 内同步 store）
+    act(() => {
+      const cur = ctx?.stateStore.getState().decisionGraph ?? { nodes: [] };
+      ctx?.stateStore.setState({
+        decisionGraph: {
+          ...cur,
+          nodes: [
+            ...(cur.nodes ?? []),
+            ...nodes.map((n, i) => ({ id: n.id ?? `rf-${i}`, name: n.name, type: n.type ?? 'outputNode' })),
+          ],
+        },
+      } as never);
     });
   });
   let add: AddFn | undefined;
   render(
-    locale ? (
-      <I18nProvider locale={locale}>
-        <DecisionGraphProvider>
-          <Harness getNames={() => names} locale={locale} addNodes={addNodes} capture={(fn) => (add = fn)} />
-        </DecisionGraphProvider>
-      </I18nProvider>
-    ) : (
-      <DecisionGraphProvider>
-        <Harness getNames={() => names} addNodes={addNodes} capture={(fn) => (add = fn)} />
-      </DecisionGraphProvider>
-    ),
+    <DecisionGraphProvider>
+      <Probe />
+      {locale ? (
+        <I18nProvider locale={locale}>
+          <Harness addNodes={addNodes} capture={(fn) => (add = fn)} />
+        </I18nProvider>
+      ) : (
+        <Harness addNodes={addNodes} capture={(fn) => (add = fn)} />
+      )}
+    </DecisionGraphProvider>,
   );
+  if (!ctx) {
+    throw new Error('provider not captured');
+  }
+  if (existingNames.length > 0) {
+    act(() => {
+      ctx?.stateStore.setState({
+        decisionGraph: {
+          nodes: existingNames.map((name, i) => ({ id: `seed-${i}`, name, type: 'outputNode' })),
+        },
+      } as never);
+    });
+  }
   if (!add) {
     throw new Error('add not captured');
   }
@@ -85,7 +113,7 @@ const setup = (existingNames: string[], locale?: string) => {
   };
 };
 
-describe('落图缺省实例名（zh 化 + 去重序号）', () => {
+describe('落图缺省实例名（zh 化 + 去重序号·名册源=decisionGraph）', () => {
   beforeEach(() => {
     vi.stubGlobal('crypto', { randomUUID: () => `id-${Math.random().toString(16).slice(2)}` });
   });
@@ -95,7 +123,7 @@ describe('落图缺省实例名（zh 化 + 去重序号）', () => {
     expect(await drop('outputNode')).toBe('输出节点');
   });
 
-  it('连续落三个输出节点 → 输出节点 / 输出节点 2 / 输出节点 3', async () => {
+  it('连续落三个输出节点 → 输出节点 / 输出节点 2 / 输出节点 3（名册实时）', async () => {
     const { drop } = setup([], 'zh-CN');
     expect(await drop('outputNode')).toBe('输出节点');
     expect(await drop('outputNode')).toBe('输出节点 2');
@@ -108,7 +136,6 @@ describe('落图缺省实例名（zh 化 + 去重序号）', () => {
   });
 
   it('作者重命名的名字参与撞车检测（防重名），缺省序列可回填其释放的序号', async () => {
-    // 作者把「输出节点 2」改名为「我的节点」→ 缺省序列 2 号位空出可回填
     const { drop } = setup(['输出节点', '我的节点', '输出节点 3'], 'zh-CN');
     expect(await drop('outputNode')).toBe('输出节点 2');
   });

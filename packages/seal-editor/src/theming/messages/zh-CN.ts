@@ -246,6 +246,8 @@ export const zhCN: Record<string, string> = {
   'dg.node.documentation': '文档',
   'dg.node.duplicate': '复制节点',
   'dg.node.deleteNode': '删除节点',
+  'dg.node.deleteNodeConfirm': '确定删除节点「{{name}}」吗？',
+  'dg.node.deleteNodesConfirm': '确定删除 {{count}} 个节点吗？',
   'dg.schema.formatCode': '格式化代码',
   'dg.schema.importFromJson': '从 JSON 导入',
   'dg.excel.wrapQuotes': '值包裹引号',
