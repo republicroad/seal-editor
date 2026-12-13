@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.2.2](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.2.1...@republicroad/seal-appshell@3.2.2) (2026-12-13)
+
+### Bug Fixes
+
+- **shell:** retention 徽标词条随车——3.2.1 的 dist 构建早于 kernel 词条提交（vh.retention.* badge 文案 fallback 键名显示）；3.2.2 从含词条的 kernel main 打包，badge 显示中文/en 正常文案
+
 # [3.2.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.2.0...@republicroad/seal-appshell@3.2.1) (2026-12-13)
 
 ### Features
