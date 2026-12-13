@@ -16,6 +16,16 @@ export type VersionHistoryEntry = {
   pinned?: boolean;
   updatedAt?: string;
   auto?: boolean;
+  /**
+   * 批 6 C：宿主下发保留策略（RETENTION_BY_PLAN 分层，数字由宿主套餐定——
+   * 面板只按字段渲染说明，不写死）。三桶语义：autoKeep=常规自动保留环形淘汰 /
+   * manualKeep=命名版本入手动保留桶 / pinnedForever=钉住永久豁免淘汰。
+   */
+  retention?: {
+    autoKeep?: boolean;
+    manualKeep?: boolean;
+    pinnedForever?: boolean;
+  };
 };
 
 export interface VersionHistoryPanelProps {
@@ -291,6 +301,22 @@ export const VersionHistoryPanel: React.FC<VersionHistoryPanelProps> = ({
                                 {entry.pinned && (
                                   <span className='rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-600 dark:text-amber-400'>
                                     {t('vh.entry.pinned')}
+                                  </span>
+                                )}
+                                {entry.retention?.pinnedForever && (
+                                  <span
+                                    className='rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-violet-600 dark:text-violet-400'
+                                    title={t('vh.retention.pinnedForever')}
+                                  >
+                                    {t('vh.retention.pinnedForever')}
+                                  </span>
+                                )}
+                                {!entry.retention?.pinnedForever && entry.retention?.manualKeep && (
+                                  <span
+                                    className='rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-sky-600 dark:text-sky-400'
+                                    title={t('vh.retention.manualKeep')}
+                                  >
+                                    {t('vh.retention.manualKeep')}
                                   </span>
                                 )}
                                 {entry.revision === comparingRevision && (
