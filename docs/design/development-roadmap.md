@@ -168,6 +168,34 @@ verdict 契约提案（O1-O5）+ cf 面板优化全件 + 用户新增两项（�
 缓置余项：无（全项已入批）。verdict 回执随批 1：其 draft → accepted，宿主回归测试加
 「customFunctions 首条目含 name+tools」形态断言。
 
+### 批 6 · 3.1.0 立案（2026-12-13，verdict 3.0.x 走查交接三 UI 项+知会）
+
+verdict 升 3.0.x 走查交接（存量问题非 3.0 回归，2.9.x/3.0.x dist 逐字节比对同症）：
+
+- **A（fix，kernel）Controls 被 MiniMap 覆盖**：xyflow 缺省同锚 bottom-left 叠放，
+  MiniMap 后渲染在上层 → 控制条五钮（缩放/适应/网格/锁定/添加注释）全不可点
+  （verdict 生产实测 elementFromPoint 命中 minimap-svg）。修=MiniMap 改 bottom-right
+  （xyflow 惯例位）或 Controls 上移样式层——kernel graph.tsx 一行级；验收=
+  elementFromPoint 五钮全命中
+- **B（feat，kernel+appshell）硬编码英文文案补 i18n**——i18n chunk 哈希 2.9.3/3.0.0
+  一致实证「从未进词典」：①头部钮 Test Run/More options/History/Back/Enable graph/
+  Graph 页签（defaultHeader+tab）②Components 面板三文案 ③缩放 aria 四条
+  （xyflow Controls 定制 aria）④核心节点卡面 displayName+shortDescription
+  （Request/Response/Decision table/Expression/JS——数据面，走 meta 覆盖层
+  [verdict 已消费 UdfPackMeta.title 同款]或进词典）。对照组已走 i18n 中文正常
+  （撤销/整理/锁定/快捷键/诊断/聚焦/自动保存/HTTP 请求等）——en 缺省+zh 翻译，
+  en 不回归
+- **C（feat，appshell）retention UI**——verdict listVersions 每行已下发
+  retention:{autoKeep,manualKeep,pinnedForever}（6be1e94 上产实证），seal-editor
+  dist 零命中：①VersionHistoryPanel 页脚按行 retention 渲染（数字读字段不写死，
+  套餐调档全站跟随；pinnedForever 语义）②命名保存对话框 tooltip（manualKeep
+  桶+钉住永久豁免）
+- **D（chore）roster 化石顺手清**——appshell 3.0.1 内置样例目录常量 JSON 仍含
+  roster 命名空间+CSS 模块键 rosterRowValue（不影响运行时）
+
+发版：双包 3.1.0（A fix + B/C feat 同 minor）；工作量 ~1-1.5 天。
+verdict 侧护栏（web 静态守卫+e2e 目录断言）可作上游回归测试参考。
+
 ### 开发批次序列（2026-12-09 排程）
 
 - **批 0 · 2.3.1 patch（立即）**：浮层定位回归修复（.seal-root position:relative——
