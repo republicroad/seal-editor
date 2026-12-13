@@ -302,8 +302,8 @@ export const decisionTableSpecification: NodeSpecification<NodeDecisionTableData
       return determinedType;
     },
   },
-  generateNode: ({ index }) => ({
-    name: `decisionTable${index}`,
+  generateNode: ({ index, translate }) => ({
+    name: translate?.('dg.node.decisionTable.name') ?? `decisionTable${index}`,
     content: {
       hitPolicy: 'first',
       inputs: [

@@ -26,8 +26,8 @@ export const switchSpecification: NodeSpecification<NodeSwitchData> = {
     needsUpdate: () => false,
     determineOutputType: (state) => state.input,
   },
-  generateNode: ({ index }) => ({
-    name: `switch${index}`,
+  generateNode: ({ index, translate }) => ({
+    name: translate?.('dg.node.switch.name') ?? `switch${index}`,
     content: {
       hitPolicy: 'first',
       statements: [{ id: crypto.randomUUID(), condition: '', isDefault: false }],

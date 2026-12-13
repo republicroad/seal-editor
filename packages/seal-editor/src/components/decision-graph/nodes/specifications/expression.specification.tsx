@@ -167,8 +167,8 @@ export const expressionSpecification: NodeSpecification<NodeExpressionData> = {
       return determinedType;
     },
   },
-  generateNode: ({ index }) => ({
-    name: `expression${index}`,
+  generateNode: ({ index, translate }) => ({
+    name: translate?.('dg.node.expression.name') ?? `expression${index}`,
     content: {
       inputField: null,
       outputPath: null,

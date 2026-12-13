@@ -68,8 +68,8 @@ export const functionSpecification: NodeSpecification<NodeFunctionData> = {
       }),
     };
   },
-  generateNode: ({ index }) => ({
-    name: `function${index}`,
+  generateNode: ({ index, translate }) => ({
+    name: translate?.('dg.node.function.name') ?? `function${index}`,
     content: {
       source: defaultFunctionValue,
     },

@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.4.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.3.1...@republicroad/seal-editor@3.4.0) (2026-12-14)
+
+核心节点落图缺省实例名：zh 化 + 同名去重序号（verdict 生产实测裁定：zh 界面缺省
+名硬编码英文与中文徽标混排；多 outputNode 落图缺省名全部相同无法区分）。
+
+### Features
+
+- **graph:** `GenerateNodeParams` 新增可选 `translate` 字段（公开类型 `Translate` 同步导出；宿主 spec 实现零破坏）——六个核心节点 generateNode 缺省实例名走 t()：zh=输入节点/输出节点/决策表/表达式/函数/条件分支（与徽标 3.3.1 实视修订同词根）；en=Request/Response/Decision table/Expression/Function/Switch。**en 侧实例名变化**：旧 `request`/`response`/`expression<N>` 字面 → 词典名（首字母大写）；仅新落图受影响，存量图零影响
+- **graph:** 落图缺省名去重——与画布现有实例名撞车时回填最小未占用序号（输出节点 / 输出节点 2 / 输出节点 3…；序号空洞回填）。序号是一次性落图行为：作者重命名与删除不做联动维护（名字是纯展示标签）；重命名过的节点名参与撞车检测（防重名）。旧 `<type><index>` 后缀模式（expression1…）由去重逻辑接管唯一性；en 去重同效（Request 2——上游裁定）
+- **hooks:** useNodeAdd 单一入口（palette 拖放/⌘K/连线释放）注入 translate + 去重块（onNodeAdd 之前——宿主钩子拿到已去重名，可再覆盖）
+
+### Tests
+
+- use-node-add 去重 7 用例：zh 空画布/连落三输出（2/3 序号）/序号回填空洞/作者改名撞车/输入节点/四节点抽查/en 同效（Request 2）
+
+宿主影响：不传 translate 的 generateNode 调用回落旧字面（零破坏）；引用落图缺省名的宿主测试若断言 `request`/`expression<N>` 需按新词典名更新。
+
 # [3.3.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.3.0...@republicroad/seal-editor@3.3.1) (2026-12-14)
 
 ### Bug Fixes

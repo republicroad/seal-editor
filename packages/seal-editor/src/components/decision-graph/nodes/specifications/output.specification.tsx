@@ -28,7 +28,10 @@ export const outputSpecification: NodeSpecification<NodeOutputData> = {
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions',
   shortDescription: 'Outputs the context',
   descriptionKey: 'dg.node.response.desc',
-  generateNode: () => ({ name: 'response', content: { schema: '' } }),
+  generateNode: ({ translate }) => ({
+    name: translate?.('dg.node.response.name') ?? 'response',
+    content: { schema: '' },
+  }),
   renderTab: ({ id }) => <TabJsonSchema id={id} type={'output'} />,
   renderNode: ({ id, data, selected, specification }) => {
     const graphActions = useDecisionGraphActions();

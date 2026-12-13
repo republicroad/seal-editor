@@ -32,8 +32,8 @@ export const inputSpecification: NodeSpecification<NodeInputData> = {
   documentationUrl: 'https://gorules.io/docs/user-manual/decision-modeling/decisions',
   shortDescription: 'Provides input context',
   descriptionKey: 'dg.node.request.desc',
-  generateNode: () => ({
-    name: 'request',
+  generateNode: ({ translate }) => ({
+    name: translate?.('dg.node.request.name') ?? 'request',
     content: {
       schema: '',
       expressions: [],

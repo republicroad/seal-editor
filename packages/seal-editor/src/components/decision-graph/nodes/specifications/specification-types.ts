@@ -20,8 +20,12 @@ export type MinimalNodeSpecification = Pick<
   'color' | 'icon' | 'displayName' | 'displayNameKey' | 'documentationUrl' | 'helper' | 'renderSettings'
 >;
 
+export type Translate = (key: string) => string;
+
 type GenerateNodeParams = {
   index: number;
+  /** 落图缺省实例名 i18n 化（verdict 实测：zh 界面缺省名与中文徽标混排）——调用方传入，缺省回落旧字面 */
+  translate?: Translate;
 };
 
 export type InferTypeData<T> = {
@@ -66,8 +70,6 @@ export type NodeSpecification<T = any> = {
 
   onNodeAdd?: (node: DecisionNode<T>) => Promise<DecisionNode<T>>;
 };
-
-type Translate = (key: string) => string;
 
 /** 内置节点名解析：displayNameKey 命中走词典，否则回落静态 displayName（一处键三处生效——组件面板卡/画布节点卡/配置面板标题共用） */
 export const resolveSpecificationDisplayName = (
