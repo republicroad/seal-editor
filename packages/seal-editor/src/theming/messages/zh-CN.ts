@@ -447,6 +447,8 @@ export const zhCN: Record<string, string> = {
   'dg.zoomOut': '缩小',
   'dg.fitView': '适应视图',
   'dg.minimap': '小地图',
+  'vh.retention.pinnedForever': '永久保留',
+  'vh.retention.manualKeep': '手动保留',
   'shell.testRun': '试跑',
   'shell.moreOptions': '更多操作',
   'shell.history': '历史',

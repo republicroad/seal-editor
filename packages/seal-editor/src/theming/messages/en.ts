@@ -468,6 +468,8 @@ export const en = {
   'dg.zoomOut': 'Zoom out',
   'dg.fitView': 'Fit view',
   'dg.minimap': 'Mini map',
+  'vh.retention.pinnedForever': 'Kept forever',
+  'vh.retention.manualKeep': 'Manually kept',
   'shell.testRun': 'Test Run',
   'shell.moreOptions': 'More options',
   'shell.history': 'History',
