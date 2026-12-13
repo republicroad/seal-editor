@@ -196,6 +196,26 @@ verdict 升 3.0.x 走查交接（存量问题非 3.0 回归，2.9.x/3.0.x dist �
 发版：双包 3.1.0（A fix + B/C feat 同 minor）；工作量 ~1-1.5 天。
 verdict 侧护栏（web 静态守卫+e2e 目录断言）可作上游回归测试参考。
 
+### 批 6 画布交互增量 · 3.2.0（2026-12-13 落地）
+
+业界画布决策流走查的两项低垂果实（编辑器待开发任务盘点 → 用户点单执行）：
+
+- **#1 边重连**（kernel）：拖动已连边端点改接新目标（xyflow `edgesReconnectable`
+  内建交互，仅可编辑态）。`reconnectEdge` store 动作走 pushUndo 四件套（可撤销 +
+  模型/RF 视图双写 + onChange 通知宿主）；字段映射 DecisionEdge `sourceId/targetId`
+  ↔ xyflow `source/target`。dg-store 测试 +2（语义双写 / undo 进栈恢复）
+- **#2 拖动对齐参考线（smart guides）**（kernel）：`helpers/helper-lines.ts` 纯函数
+  （8 向对齐：左/水平中/右 × 上/垂直中/下，阈值 5px，尺寸取 xyflow v12 运行时
+  measured）+ graph.tsx 拖动路由吸附（多选全体平移同 delta、拖动结束清线、提交语义
+  不变——pushUndo/onChange 原路）+ `HelperLines` 渲染组件（flow 坐标→屏幕像素经
+  `getViewport()` 换算，z 34=选区层之下、pinned 之上，主题色
+  `--seal-color-primary`）。9 用例单测（左/中/右缘、上下缘、阈值外、最近者胜、
+  无尺寸跳过、双轴同吸）
+
+门禁：decision-graph+helpers 461 全绿 + 双包 tsc + prettier。发版：kernel 3.2.0
+单包（feat minor；appshell peer `^3.0.0` 已覆盖、无改动不随发）。画布交互池余项：
+套索选择、minimap 交互深化（探索池立案不变）。
+
 ### 开发批次序列（2026-12-09 排程）
 
 - **批 0 · 2.3.1 patch（立即）**：浮层定位回归修复（.seal-root position:relative——
