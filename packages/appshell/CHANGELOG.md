@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.0.1...@republicroad/seal-appshell@3.1.0) (2026-12-13)
+
+### Features
+
+- **shell:** DefaultShellHeader 文案词条化（locale 感知）——Test Run/More options/History/Back/Enable graph 五处走内核 i18n（zh-CN 下「试跑/更多操作/历史/返回/启用决策图」）
+
 # [3.0.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.0.0...@republicroad/seal-appshell@3.0.1) (2026-12-12)
 
 ### Bug Fixes

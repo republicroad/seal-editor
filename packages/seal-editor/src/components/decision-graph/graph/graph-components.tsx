@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import React, { useCallback, useMemo, useState } from 'react';
 import { match } from 'ts-pattern';
 
+import { useT } from '../../../theming/i18n';
 import { Input } from '../../primitives';
 import { useDecisionGraphState } from '../context/dg-store.context';
 import { DecisionNode } from '../nodes/decision-node';
@@ -20,6 +21,7 @@ export type GraphComponentsProps = {
 export { matchComponent } from './component-search';
 
 export const GraphComponents: React.FC<GraphComponentsProps> = React.memo(({ inputDisabled, disabled, collapsed }) => {
+  const t = useT();
   const customComponents = useDecisionGraphState((store) => store.components || []);
   const customNodes = useDecisionGraphState((store) => store.customNodes || []);
 
@@ -103,7 +105,7 @@ export const GraphComponents: React.FC<GraphComponentsProps> = React.memo(({ inp
         // sticky 元素在其内没有移动空间（钉不住）——外层包装随内容全高才有行程
         <div className='sticky top-0 z-[1] bg-[var(--seal-color-bg-container)] pb-1'>
           <Input
-            placeholder={'Search components...'}
+            placeholder={t('dg.componentsPanel.search')}
             value={search}
             onChange={(e) => setSearch(e.target.value || '')}
             allowClear

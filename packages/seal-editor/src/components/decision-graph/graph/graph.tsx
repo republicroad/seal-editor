@@ -16,7 +16,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import clsx from 'clsx';
 import equal from 'fast-deep-equal';
-import { Minimize2Icon, StickyNoteIcon } from 'lucide-react';
+import { ExpandIcon, Minimize2Icon, MinusIcon, PlusIcon, StickyNoteIcon } from 'lucide-react';
 import React, { type MutableRefObject, forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
 
 import { useT } from '../../../theming/i18n';
@@ -557,6 +557,28 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
               onEdgeMouseLeave={() => graphActions.setHoveredEdgeId(null)}
             >
               <Controls showInteractive={false}>
+                {/* 批 6 B：缩放三钮自渲染（aria 走 i18n——xyflow 内建钮 aria 为英文硬编码） */}
+                <ControlButton
+                  title={t('dg.zoomIn')}
+                  aria-label={t('dg.zoomIn')}
+                  onClick={() => reactFlowInstance.current?.zoomIn()}
+                >
+                  <PlusIcon />
+                </ControlButton>
+                <ControlButton
+                  title={t('dg.zoomOut')}
+                  aria-label={t('dg.zoomOut')}
+                  onClick={() => reactFlowInstance.current?.zoomOut()}
+                >
+                  <MinusIcon />
+                </ControlButton>
+                <ControlButton
+                  title={t('dg.fitView')}
+                  aria-label={t('dg.fitView')}
+                  onClick={() => reactFlowInstance.current?.fitView()}
+                >
+                  <ExpandIcon />
+                </ControlButton>
                 <ControlButton onClick={() => graphActions.toggleCompactMode()}>
                   <CompressOutlined />
                 </ControlButton>
@@ -580,7 +602,10 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
                   <StickyNoteIcon className='size-3' />
                 </ControlButton>
               </Controls>
-              <MiniMap pannable zoomable position='bottom-left' />
+              {/* 批 6 A：MiniMap 移至 bottom-right——与 Controls（bottom-left）同锚叠放致
+                  控制条五钮全部不可点（verdict 3.0.x 走查实证 elementFromPoint 命中
+                  minimap-svg）；xyflow 惯例位=MiniMap 右下、Controls 左下 */}
+              <MiniMap pannable zoomable position='bottom-right' ariaLabel={t('dg.minimap')} />
               <Background id={id} color='var(--border)' gap={20} />
               {!focusMode && <GraphCanvasToolbar />}
               {!focusMode && <NodeInspector />}
@@ -671,10 +696,10 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
               {componentsOpened && (
                 <div className='flex flex-1 items-center'>
                   <Typography.Text strong style={{ marginBottom: 0 }}>
-                    Components
+                    {t('dg.componentsPanel.title')}
                   </Typography.Text>{' '}
                   <Typography.Text type='secondary' style={{ fontSize: 10, marginLeft: 5 }}>
-                    (Drag-and-drop)
+                    {t('dg.componentsPanel.hint')}
                   </Typography.Text>
                 </div>
               )}

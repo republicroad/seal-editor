@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.0.0...@republicroad/seal-editor@3.1.0) (2026-12-13)
+
+批 6（verdict 3.0.x 走查交接）：画布控件汉化 + 布局覆盖修复。
+
+### Bug Fixes
+
+- **graph:** MiniMap 移至 bottom-right——与 Controls（bottom-left）同锚叠放致控制条五钮全部不可点（verdict 生产实测 elementFromPoint 命中 minimap-svg）；验收口径=控制条各按钮 elementFromPoint 全命中本身
+
+### Features
+
+- **graph:** 缩放控制条 aria 汉化——放大/缩小/适应视图三钮自渲染（aria 走 i18n；xyflow 内建钮 aria 为英文硬编码）+ MiniMap ariaLabel
+- **graph:** Components 面板与画布页签文案词条化——「组件（拖拽到画布）/搜索组件.../节点/图」
+
 # [3.0.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@2.9.3...@republicroad/seal-editor@3.0.0) (2026-12-12)
 
 verdict-022 执行件：UDF 万能容器退役（3.0 窗口首个 BREAKING——GA 前不可逆拆除窗口，论证与普查见 verdict ADR-022 及其勘误版）。

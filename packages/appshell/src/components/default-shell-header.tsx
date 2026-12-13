@@ -1,4 +1,5 @@
 import type { DecisionGraphRef, DecisionGraphType } from '@republicroad/seal-editor';
+import { useT } from '@republicroad/seal-editor';
 import {
   ChevronLeftIcon,
   CopyIcon,
@@ -84,6 +85,7 @@ export const DefaultShellHeader: React.FC<DefaultShellHeaderProps> = ({
   syncBadge,
   className,
 }) => {
+  const t = useT();
   const handle = resolveGraphRef(graphRef);
   const enabled = graph?.enabled ?? true;
   const canExport = !!onExportJson || !!handle || !!graph;
@@ -116,14 +118,14 @@ export const DefaultShellHeader: React.FC<DefaultShellHeaderProps> = ({
     >
       <div className='flex min-w-0 items-center gap-2'>
         {onBack && (
-          <Button variant='ghost' size='icon-sm' aria-label='Back' title='Back' onClick={onBack}>
+          <Button variant='ghost' size='icon-sm' aria-label={t('shell.back')} title={t('shell.back')} onClick={onBack}>
             <ChevronLeftIcon />
           </Button>
         )}
         <Switch
           checked={enabled}
           disabled={disabled || !onEnabledChange}
-          aria-label='Enable graph'
+          aria-label={t('shell.enableGraph')}
           onCheckedChange={(checked) => onEnabledChange?.(checked)}
         />
         {title != null && <span className='truncate text-sm font-medium'>{title}</span>}
@@ -131,7 +133,13 @@ export const DefaultShellHeader: React.FC<DefaultShellHeaderProps> = ({
       <div className='flex shrink-0 items-center gap-1'>
         {onOpenHistory && (
           <>
-            <Button variant='ghost' size='icon-sm' aria-label='History' title='History' onClick={onOpenHistory}>
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              aria-label={t('shell.history')}
+              title={t('shell.history')}
+              onClick={onOpenHistory}
+            >
               <HistoryIcon />
             </Button>
             <Separator orientation='vertical' className='mx-1 h-5' />
@@ -139,7 +147,7 @@ export const DefaultShellHeader: React.FC<DefaultShellHeaderProps> = ({
         )}
         <Button size='sm' className='gap-1.5' disabled={testRunDisabled} onClick={runTest}>
           <PlayIcon className='size-3.5' />
-          Test Run
+          {t('shell.testRun')}
         </Button>
         {(canExport || onDuplicate || onDelete) && (
           <DropdownMenu>
