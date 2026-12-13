@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.2.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.1.1...@republicroad/seal-editor@3.2.0) (2026-12-13)
+
+批 6 画布交互增量（业界画布决策流走查低垂果实）。
+
+### Features
+
+- **graph:** 边重连——拖动已连边端点改接新目标（xyflow `edgesReconnectable` 内建交互，仅可编辑态开放）；`reconnectEdge` store 动作走 pushUndo 四件套（可撤销 + 模型/RF 视图双写 + onChange 通知宿主）
+- **graph:** 拖动对齐参考线（smart guides）——拖动节点与相邻节点 8 向对齐（左/中/右 × 上/中/下，阈值 5px）命中显示主题色参考线并吸附；多选拖动全体平移同 delta；拖动结束清线；提交语义不变（pushUndo/onChange 走原路）
+
 # [3.1.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.1.0...@republicroad/seal-editor@3.1.1) (2026-12-13)
 
 ### Bug Fixes
