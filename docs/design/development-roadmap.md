@@ -237,6 +237,24 @@ name+desc 审定译文+搜索框）+ en 缺省回归锚——kernel 713 全绿 +
 双包 tsc。发版：双包 3.3.0 同批（appshell 头部钮词条化同 minor）。verdict 侧
 Phase 2 锚=caret ^3.3.0，指纹词条（决策图/画布工具/字段映射/条件分支/按条件路由）。
 
+### 批 7 · 行级 diff 复勘（2026-12-14，销案：上游零实做）
+
+11-25 立案「行级 diff 缺消费接线非渲染」的 3.4.0 现状复验——**结论维持成立但
+缺口在宿主，上游无实做项**：
+
+- **渲染/计算面全就绪**（3.x 历批已落）：画布 diff 染色（`diffBaseline` prop →
+  `calculateDiffGraph` → decision-node `_diff` 元数据）/ VersionHistoryPanel 双
+  diff prop（`diffs`[GraphDiff 结构摘要] + `diffContents`[行级 unified patch]）/
+  `computeGraphDiff` kernel 公开导出 / `computeUnifiedPatch` 计算与渲染 + 测试
+- **缺口=verdict 生产未传双 prop**（apps/web 零命中）——面板展开条目永远不出
+  结构摘要与行级视图。接线必然在宿主（每版图 JSON 只有 listVersions 拿得到）
+- **上游收尾（随批 8 发）**：appshell 公开导出 `computeUnifiedPatch` +
+  `UnifiedPatchResult`/`DIFF_LINE_GUARD`/`DIFF_CONTEXT_LINES`——宿主接线工具面
+  齐备。verdict 接线指引：listVersions 相邻版本对 → kernel `computeGraphDiff`
+  （diffs）+ appshell `computeUnifiedPatch`（diffContents）→ 双 prop 下发
+
+后续：行级 diff 项从批序列销案；宿主接线验收归 verdict 会话。
+
 ### 开发批次序列（2026-12-09 排程）
 
 - **批 0 · 2.3.1 patch（立即）**：浮层定位回归修复（.seal-root position:relative——

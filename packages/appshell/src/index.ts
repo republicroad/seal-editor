@@ -74,3 +74,11 @@ export {
   type VersionHistoryPanelProps,
   type VersionHistoryEntry,
 } from './components/version-history/version-history-panel';
+// 批 7 复勘收尾：行级 diff 接线工具面公开——宿主（verdict）listVersions 相邻版本对
+// 经 kernel computeGraphDiff（结构摘要 diffs）+ 本函数（行级 diffContents）双 prop 下发
+export {
+  computeUnifiedPatch,
+  DIFF_LINE_GUARD,
+  DIFF_CONTEXT_LINES,
+  type UnifiedPatchResult,
+} from './components/version-history/compute-unified-patch';
