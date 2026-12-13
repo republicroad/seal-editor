@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.1.0...@republicroad/seal-editor@3.1.1) (2026-12-13)
+
+### Bug Fixes
+
+- **i18n:** 补 `vh.retention.pinnedForever` / `vh.retention.manualKeep` 词条进发布词典——3.1.0 的 npm 包构建早于词条提交（appshell 3.2.2 的 retention 徽标文案经运行时 t() 查词典，kernel 3.1.0 词典缺键时 fallback 显示键名；verdict 升 3.1.1 后徽标正常显示「永久保留/手动保留」）
+
 # [3.1.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.0.0...@republicroad/seal-editor@3.1.0) (2026-12-13)
 
 批 6（verdict 3.0.x 走查交接）：画布控件汉化 + 布局覆盖修复。
