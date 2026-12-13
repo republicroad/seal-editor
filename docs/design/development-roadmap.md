@@ -216,6 +216,27 @@ verdict 侧护栏（web 静态守卫+e2e 目录断言）可作上游回归测试
 单包（feat minor；appshell peer `^3.0.0` 已覆盖、无改动不随发）。画布交互池余项：
 套索选择、minimap 交互深化（探索池立案不变）。
 
+### 内置节点汉化批 · 双包 3.3.0（2026-12-14，verdict 终审定稿）
+
+verdict 用户终审 21 键（A 核心节点 12+B 页签头部 3+C 缩放 4+D 杂项 2）落词典并接
+t()。对 verdict dev-plan 草案的评审修正：①计数 21 非 22；②版本前提过时（3.2.0
+已发）且本批含 API 变化 → 双包 3.3.0 非 3.1.2 patch；③硬编码清单漏 MiniMap aria
+与 pressEnter（xyflow 内建 a11y 经 `ariaLabelConfig` prop 汉化，非普通 DOM）；
+④More options 原是 appshell 硬编码（批 6 漏网）；⑤displayName 直读 4 处收全
+（画布卡/配置面板标题/组件面板卡/⌘K——草案未列第四处）。
+
+实落方案：`NodeSpecification.displayNameKey/descriptionKey` 可选字段 +
+`resolveSpecificationDisplayName/ShortDescription` 共享 resolver（custom 节点名=
+用户数据不译）；xyflow `ariaLabelConfig` 七键映射（controls 容器/三钮/minimap/
+node.a11yDescription default+keyboardDisabled——pressEnter 长短两版同收审定简化
+译文「按回车或空格选中」）；键名归位=旧 `dg.zoom*`/`dg.minimap`/`shell.enableGraph`
+/`shell.moreOptions`（死键）删除。待核两键结论：Enable graph=shell.enableGraph 已
+有且 zh=「启用决策图」与审定一致；Mini Map=dg.minimap 已有且 zh=「小地图」一致——
+迁移键名不改语义。测试：resolver 单测×2 + locale=zh-CN 组件渲染断言（六节点
+name+desc 审定译文+搜索框）+ en 缺省回归锚——kernel 713 全绿 + appshell 249 绿 +
+双包 tsc。发版：双包 3.3.0 同批（appshell 头部钮词条化同 minor）。verdict 侧
+Phase 2 锚=caret ^3.3.0，指纹词条（决策图/画布工具/字段映射/条件分支/按条件路由）。
+
 ### 开发批次序列（2026-12-09 排程）
 
 - **批 0 · 2.3.1 patch（立即）**：浮层定位回归修复（.seal-root position:relative——
