@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { copyToClipboard, pasteFromClipboard } from '../../../helpers/utility';
 import { useDecisionGraphActions, useDecisionGraphRaw } from '../context/dg-store.context';
 import { type DecisionEdge, type DecisionNode } from '../dg-types';
+import { uniquifyNodeName } from '../graph-diagnostics';
 
 type ClipboardData = {
   nodes: DecisionNode[];
@@ -99,6 +100,14 @@ export const useGraphClipboard = (
         y: clipboardData.nodes.reduce((acc, n) => acc + n.position.y, 0) / clipboardData.nodes.length,
       } as XYPosition;
 
+      // 复制粘贴与 palette 落图同语义：缺省名撞车回填序号（verdict 实测裁定——
+      // 复制路径此前原 name 直拷，配保存闸后重名即 422 阻断编排）
+      const takenNames = new Set(
+        reactFlow.current
+          .getNodes()
+          .map((n) => String((n as { name?: string }).name ?? '').trim())
+          .filter(Boolean),
+      );
       const nodes = clipboardData.nodes.map((n: DecisionNode) => {
         const position: XYPosition = {
           x: n?.position?.x || 0,
@@ -130,6 +139,7 @@ export const useGraphClipboard = (
 
         return {
           ...n,
+          name: uniquifyNodeName(n.name, takenNames) ?? n.name,
           position,
           id: nodeIds[n.id],
         };

@@ -21,6 +21,7 @@ import type { DecisionEdge, DecisionGraphAnnotation, DecisionGraphType, Decision
 import { privateSymbol } from '../dg-types';
 import { mapToGraphEdge, mapToGraphEdges, mapToGraphNode, mapToGraphNodes } from '../dg-util';
 import type { ValidationEntry } from '../graph-diagnostics';
+import { uniquifyNodeName } from '../graph-diagnostics';
 import { buildContractFixtures, graphFingerprint, listInputNodes, runFixturesForNode } from '../graph/fixtures-run';
 import type { ContractDriftEvent, ExampleRunReport, FixturesRunner } from '../graph/fixtures-runner';
 import type { useGraphClipboard } from '../hooks/use-graph-clipboard';
@@ -676,8 +677,13 @@ export const DecisionGraphProvider: React.FC<React.PropsWithChildren<DecisionGra
           {},
         );
 
+        // ⌘D 复制与 palette 落图同语义：缺省名撞车回填序号（verdict 实测裁定）
+        const takenNames = new Set(
+          (decisionGraph?.nodes || []).map((n) => String(n.name ?? '').trim()).filter(Boolean),
+        );
         const newNodes = nodes.map<DecisionNode>((node) => ({
           ...node,
+          name: uniquifyNodeName(node.name, takenNames) ?? node.name,
           id: nodeIds[node.id],
           position: {
             x: node.position?.x || 0,

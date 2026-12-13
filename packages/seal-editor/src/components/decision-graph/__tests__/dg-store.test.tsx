@@ -377,6 +377,20 @@ describe('undo/redo（P0-1 快照栈接线）', () => {
     expect(context.stateStore.getState().decisionGraph.edges).toHaveLength(0);
   });
 
+  it('duplicateNodes 复制重名回填序号（批 8 · ⌘D 路径与 palette 同语义）', () => {
+    context.actions.setDecisionGraph(
+      {
+        nodes: [inputNode(), { ...tableNode(), name: '输出节点' }, { ...tableNode('dt3'), name: '输出节点' }],
+        edges: [],
+      },
+      { skipOnChangeEvent: true },
+    );
+
+    act(() => context.actions.duplicateNodes(['dt']));
+    const names = context.stateStore.getState().decisionGraph.nodes.map((n) => n.name);
+    expect(names).toContain('输出节点 2');
+  });
+
   it('reconnectEdge 进栈——undo 恢复原端点、redo 复现改接（批 6 #1）', () => {
     const initialEdge = { ...edge('e1', 'in', 'dt'), sourceHandle: 'out-0', targetHandle: 'in-0' };
     act(() => {

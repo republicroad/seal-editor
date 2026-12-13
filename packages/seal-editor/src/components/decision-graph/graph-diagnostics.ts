@@ -132,3 +132,26 @@ export const detectDuplicateNames = (graph: { nodes?: Array<{ id: string; name?:
     .filter(([, ids]) => ids.length > 1)
     .map(([name, ids]) => ({ name, count: ids.length, nodeIds: ids }));
 };
+
+/**
+ * 缺省实例名唯一化（verdict 生产实测裁定·3.4.0 palette 路径语义推广到复制/粘贴/⌘D）：
+ * 与 taken 集合（图中现有实例名+本批已处理名）撞车时回填最小未占用序号——
+ * 输出节点 / 输出节点 2 / 输出节点 3…（序号空洞回填）。名字是纯展示标签外的
+ * 程序化引用锚（zen $ 语义），批量场景逐节点处理并增量回写 taken。
+ */
+export const uniquifyNodeName = (name: string | undefined, taken: Set<string>): string | undefined => {
+  if (!name) {
+    return name;
+  }
+  const base = name.trim();
+  if (!base || !taken.has(base)) {
+    return name;
+  }
+  let seq = 2;
+  while (taken.has(`${base} ${seq}`)) {
+    seq += 1;
+  }
+  const next = `${base} ${seq}`;
+  taken.add(next);
+  return next;
+};

@@ -22,6 +22,7 @@ type TabItem = NonUndefined<TabsProps['items']>[number];
 
 export const GraphTabs: React.FC<GraphTabsProps> = ({ disabled, tabBarExtraContent }) => {
   const graphActions = useDecisionGraphActions();
+  const t = useT();
   const { openNodes, activeNodeId, viewConfig } = useDecisionGraphState(
     ({ decisionGraph, activeTab, openTabs, viewConfig }) => ({
       activeNodeId: (decisionGraph?.nodes ?? []).find((node) => node.id === activeTab)?.id,
@@ -49,7 +50,7 @@ export const GraphTabs: React.FC<GraphTabsProps> = ({ disabled, tabBarExtraConte
           <TabLabel
             total={openNodes?.length}
             icon={viewConfig?.enabled ? <UnorderedListOutlined /> : <DeploymentUnitOutlined />}
-            name={viewConfig?.enabled ? 'Nodes' : 'Graph'}
+            name={viewConfig?.enabled ? t('dg.tab.nodes') : t('dg.tab.graph')}
             active={!activeNodeId || activeNodeId === 'graph'}
           />
         ),

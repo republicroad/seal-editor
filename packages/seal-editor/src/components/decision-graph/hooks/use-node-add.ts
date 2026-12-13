@@ -7,6 +7,7 @@ import { nodeSchema } from '../../../helpers/schema';
 import { useT } from '../../../theming/i18n';
 import type { DecisionGraphStoreType } from '../context/dg-store.context';
 import type { DecisionNode } from '../dg-types';
+import { uniquifyNodeName } from '../graph-diagnostics';
 import type { CustomNodeSpecification } from '../nodes/custom-node';
 import { resolveCustomNode } from '../nodes/resolve-custom-node';
 import type { NodeSpecification } from '../nodes/specifications/specification-types';
@@ -93,20 +94,16 @@ export const useNodeAdd = ({
       return;
     }
 
-    // 落图缺省名去重（verdict 实测：多 outputNode 落图缺省名全部相同无法区分）：
-    // 与画布现有实例名撞车时回填最小未占用序号（输出节点 / 输出节点 2 / 输出节点 3…）。
+    // 落图缺省名去重（3.4.0 语义；批 8 起与复制/粘贴/⌘D 共用 uniquifyNodeName）：
     // 序号是一次性落图行为——作者重命名与删除不做联动维护（名字是纯展示标签）。
     const existingNames = new Set(
       (reactFlowInstance.current?.getNodes() || [])
         .map((n) => (n as { name?: string }).name)
         .filter((n): n is string => Boolean(n)),
     );
-    if (newNode.name && existingNames.has(newNode.name)) {
-      let seq = 2;
-      while (existingNames.has(`${newNode.name} ${seq}`)) {
-        seq += 1;
-      }
-      newNode = { ...newNode, name: `${newNode.name} ${seq}` };
+    const uniqueName = uniquifyNodeName(newNode.name, existingNames);
+    if (uniqueName !== undefined && uniqueName !== newNode.name) {
+      newNode = { ...newNode, name: uniqueName };
     }
 
     if (customSpecification.onNodeAdd) {

@@ -123,7 +123,7 @@ export const SimulatorNodesPanel: React.FC<SimulatorNodesPanelProps> = ({
                       .with({ result: P.nonNullable }, () => 'success' as const)
                       .otherwise(() => 'not-run' as const)}
                   />
-                  <span className='truncate'>Graph</span>
+                  <span className='truncate'>{t('dg.tab.graph')}</span>
                 </Typography.Text>
                 <Typography.Text type='secondary' data-role='performance'>
                   {match(simulate)

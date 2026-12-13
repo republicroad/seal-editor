@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { computeBuiltinDiagnostics, detectDuplicateNames } from '../graph-diagnostics';
+import { computeBuiltinDiagnostics, detectDuplicateNames, uniquifyNodeName } from '../graph-diagnostics';
 
 const node = (id: string, type: string, content?: unknown, name?: string) => ({ id, type, content, name });
 const edge = (targetId: string) => ({ targetId });
@@ -136,5 +136,25 @@ describe('detectDuplicateNames（批 8 · zen $ 引用锚唯一性）', () => {
     expect(dup?.severity).toBe('error');
     expect(dup?.nodeId).toBe('a');
     expect(dup?.message).toContain('输出节点');
+  });
+});
+
+describe('uniquifyNodeName（批 8 · 复制/粘贴/⌘D 缺省名唯一化）', () => {
+  it('撞车回填最小未占用序号并增量回写 taken（批量连续复制递增）', () => {
+    const taken = new Set(['输出节点']);
+    expect(uniquifyNodeName('输出节点', taken)).toBe('输出节点 2');
+    expect(uniquifyNodeName('输出节点', taken)).toBe('输出节点 3');
+  });
+
+  it('序号空洞回填', () => {
+    const taken = new Set(['输出节点', '输出节点 3']);
+    expect(uniquifyNodeName('输出节点', taken)).toBe('输出节点 2');
+  });
+
+  it('不撞车/空名/undefined 原样返回', () => {
+    const taken = new Set(['x']);
+    expect(uniquifyNodeName('y', taken)).toBe('y');
+    expect(uniquifyNodeName('', taken)).toBe('');
+    expect(uniquifyNodeName(undefined, taken)).toBeUndefined();
   });
 });

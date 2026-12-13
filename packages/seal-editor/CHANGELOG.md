@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.6.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.6.0...@republicroad/seal-editor@3.6.1) (2026-12-14)
+
+### Bug Fixes
+
+- **graph:** 复制/粘贴/⌘D 缺省名唯一化——3.4.0 的落图去重只接了 palette 入口（`addNodeInner`），`pasteNodes` 与 `duplicateNodes`（⌘D）原 name 直拷——配 verdict 保存闸（422 DUPLICATE_NODE_NAMES）后复制同型节点即保存阻断（verdict 生产实测的编排阻塞根因）。抽公共 `uniquifyNodeName`（公开导出）三路径共用：palette/paste/⌘D 撞现有实例名回填最小未占用序号，批量复制增量递增（连续粘贴依次 输出节点 2/3）；序号空洞回填；语义与 3.4.0 一致（一次性落图行为、作者改名不联动）
+- **i18n:** 「Graph」残字 ×2 清零——verdict 生产走查实证的 3.1.0 词条化漏网：聚焦页签条件名（`viewConfig?.enabled ? 'Nodes' : 'Graph'` → `dg.tab.nodes`/`dg.tab.graph` 词条）+ 仿真面板整图执行行标签（复用 `dg.tab.graph` 决策图）
+
+### Tests
+
+- uniquifyNodeName 3 用例（撞车递增增量回写/空洞回填/空名原样）+ duplicateNodes store 级用例（kernel 732 绿）
+
 # [3.6.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.5.0...@republicroad/seal-editor@3.6.0) (2026-12-14)
 
 verdict Phase 1 上游余项（搜索本地化名匹配 + xyflow aria 残余收口）。
