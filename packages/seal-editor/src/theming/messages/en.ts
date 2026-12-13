@@ -202,6 +202,8 @@ export const en = {
   'dg.diagnostics.MISSING_INPUT': 'Node has no input connection',
   'dg.diagnostics.EMPTY_EXPRESSION': 'Expression is empty',
   'dg.diagnostics.EMPTY_RULES': 'Decision table has no rules',
+  'dg.diagnostics.DUPLICATE_NAMES': 'Duplicate node names: {{name}} (x{{count}})',
+  'dg.validation.duplicateName': 'Node name duplicates "{{name}}"',
   'dg.toolbar.autoLayout': 'Auto layout',
   'dg.toolbar.alignToGrid': 'Align nodes to grid',
   'dg.toolbar.alignedToGrid': 'Nodes aligned to grid',

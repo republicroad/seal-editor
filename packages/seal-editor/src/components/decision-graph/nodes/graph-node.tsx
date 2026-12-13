@@ -3,6 +3,7 @@ import type { HandleProps } from '@xyflow/react';
 import { Handle, NodeToolbar, Position } from '@xyflow/react';
 import clsx from 'clsx';
 import React from 'react';
+import { toast } from 'sonner';
 import { P, match } from 'ts-pattern';
 
 import { platform } from '../../../helpers/platform';
@@ -45,6 +46,14 @@ export const GraphNode = React.forwardRef<HTMLDivElement, GraphNodeProps>(
     const t = useT();
     const [hovered, setHovered] = React.useState(false);
     const graphActions = useDecisionGraphActions();
+    // 批 8 重命名即校验：节点名是 zen $ 引用锚，与图中其他节点重名属未定义行为——
+    // trim 后精确匹配（大小写敏感）、空名不拦（未命名节点不可被 $ 引用）
+    const otherNodeNames = useDecisionGraphState(({ decisionGraph }) =>
+      (decisionGraph.nodes ?? [])
+        .filter((n) => n.id !== id)
+        .map((n) => String(n.name ?? '').trim())
+        .filter(Boolean),
+    );
     const { modal } = App.useApp();
     const { nodeError, nodeTrace, disabled, compactMode, dimmed } = useDecisionGraphState(
       ({ simulate, disabled, compactMode }) => ({
@@ -189,6 +198,12 @@ export const GraphNode = React.forwardRef<HTMLDivElement, GraphNodeProps>(
             .with([{ status: 'moved' }], () => 'moved' as const)
             .otherwise(() => undefined)}
           onNameChange={(name) => {
+            // 重命名即校验：重名拒绝提交（TextEdit 受控回落原值），空名/纯空白放行
+            const next = name.trim();
+            if (next && otherNodeNames.includes(next)) {
+              toast.error(t('dg.validation.duplicateName', { name: next }));
+              return;
+            }
             graphActions.updateNode(id, (draft) => {
               draft.name = name;
               return draft;

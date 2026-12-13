@@ -192,6 +192,8 @@ export const zhCN: Record<string, string> = {
   'dg.diagnostics.MISSING_INPUT': '节点没有输入连线',
   'dg.diagnostics.EMPTY_EXPRESSION': '表达式为空',
   'dg.diagnostics.EMPTY_RULES': '决策表没有规则',
+  'dg.diagnostics.DUPLICATE_NAMES': '节点名重复：{{name}} ×{{count}}',
+  'dg.validation.duplicateName': '节点名与「{{name}}」重复',
   'dg.toolbar.autoLayout': '一键整理',
   'dg.toolbar.alignToGrid': '节点对齐网格',
   'dg.toolbar.alignedToGrid': '节点已对齐网格',

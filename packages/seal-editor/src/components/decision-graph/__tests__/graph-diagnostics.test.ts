@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { computeBuiltinDiagnostics } from '../graph-diagnostics';
+import { computeBuiltinDiagnostics, detectDuplicateNames } from '../graph-diagnostics';
 
-const node = (id: string, type: string, content?: unknown) => ({ id, type, content });
+const node = (id: string, type: string, content?: unknown, name?: string) => ({ id, type, content, name });
 const edge = (targetId: string) => ({ targetId });
 
 describe('computeBuiltinDiagnostics（P0-2 内置缺省校验器）', () => {
@@ -62,5 +62,79 @@ describe('computeBuiltinDiagnostics（P0-2 内置缺省校验器）', () => {
 
   it('空图零条目', () => {
     expect(computeBuiltinDiagnostics({ nodes: [], edges: [] })).toEqual([]);
+  });
+
+  it('无重名图零 DUPLICATE_NAMES 条目（3.4.0 落图去重语义回归锚）', () => {
+    const entries = computeBuiltinDiagnostics({
+      nodes: [node('a', 'outputNode', undefined, '输出节点'), node('b', 'outputNode', undefined, '输出节点 2')],
+      edges: [],
+    });
+    expect(entries.filter((e) => e.code === 'DUPLICATE_NAMES')).toHaveLength(0);
+  });
+});
+
+describe('detectDuplicateNames（批 8 · zen $ 引用锚唯一性）', () => {
+  it('跨类型重名检出：名字是程序化引用锚，$ 引用不区分类型', () => {
+    const dups = detectDuplicateNames({
+      nodes: [
+        { id: 'a', name: '输出节点' },
+        { id: 'b', name: '输出节点' },
+        { id: 'c', name: '决策表' },
+      ],
+    });
+    expect(dups).toEqual([{ name: '输出节点', count: 2, nodeIds: ['a', 'b'] }]);
+  });
+
+  it('多组重名各自成条', () => {
+    const dups = detectDuplicateNames({
+      nodes: [
+        { id: 'a', name: 'x' },
+        { id: 'b', name: 'x' },
+        { id: 'c', name: 'y' },
+        { id: 'd', name: 'y' },
+        { id: 'e', name: 'z' },
+      ],
+    });
+    expect(dups.map((d) => d.name).sort()).toEqual(['x', 'y']);
+  });
+
+  it('trim 后精确匹配：首尾空白不影响判定', () => {
+    const dups = detectDuplicateNames({
+      nodes: [
+        { id: 'a', name: ' 订单' },
+        { id: 'b', name: '订单 ' },
+      ],
+    });
+    expect(dups).toEqual([{ name: '订单', count: 2, nodeIds: ['a', 'b'] }]);
+  });
+
+  it('大小写敏感跟随引擎原语义（A ≠ a）', () => {
+    expect(
+      detectDuplicateNames({
+        nodes: [
+          { id: 'a', name: 'Total' },
+          { id: 'b', name: 'total' },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it('空名/纯空白跳过（未命名节点不可被 $ 引用）；undefined name 安全', () => {
+    expect(
+      detectDuplicateNames({
+        nodes: [{ id: 'a', name: '   ' }, { id: 'b', name: '' }, { id: 'c' }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('computeBuiltinDiagnostics 集成：重名图产 DUPLICATE_NAMES error 挂首个撞名节点', () => {
+    const entries = computeBuiltinDiagnostics({
+      nodes: [node('a', 'outputNode', undefined, '输出节点'), node('b', 'inputNode', undefined, '输出节点')],
+      edges: [],
+    });
+    const dup = entries.find((e) => e.code === 'DUPLICATE_NAMES');
+    expect(dup?.severity).toBe('error');
+    expect(dup?.nodeId).toBe('a');
+    expect(dup?.message).toContain('输出节点');
   });
 });

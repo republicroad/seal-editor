@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.5.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.4.0...@republicroad/seal-editor@3.5.0) (2026-12-14)
+
+图内节点名唯一性校验（zen-engine `$.nodes["节点名"]` 引用语义——节点名是程序化
+引用锚，重名时同名引用取哪个节点属未定义行为）。A 层（落图缺省名去重）已随
+3.4.0 上架，本版补 B/C/D 三层。
+
+### Features
+
+- **graph:** `detectDuplicateNames(graph)` 公开导出（宿主保存闸工具）——重名清单纯函数（`DuplicateNameEntry[]`：name/count/nodeIds）；语义=全图全节点类型（$ 引用不区分类型）+ trim 后精确匹配（大小写敏感跟随引擎原语义）+ 空名/纯空白跳过（未命名节点不可被 $ 引用）+ 节点 id 不参与（内核内部锚与作者引用锚两层分离）
+- **graph:** 内置诊断新增 `DUPLICATE_NAMES` error 条目——每组重名一条，挂首个撞名节点（面板可点击跳转），实时非阻断；存量图重名经诊断显形（不做静默自动改名——改作者的命名是侵入），宿主可按清单走保存阻断
+- **graph:** 重命名即校验——画布节点卡改名与图中其他节点重名时拒绝提交并提示（zh「节点名与「X」重复」/ en `Node name duplicates "X"`）；空名/纯空白维持放行
+
+宿主接线（verdict 保存闸同形 NAMESPACE_FORBIDDEN）：保存前调 `detectDuplicateNames`，非空清单 → 409/422 带清单返回。
+
+### Tests
+
+- graph-diagnostics +7 用例：跨类型重名/多组成条/trim 匹配/大小写敏感/空名跳过/诊断集成/无重名回归锚（kernel 727 绿）
+
 # [3.4.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.3.1...@republicroad/seal-editor@3.4.0) (2026-12-14)
 
 核心节点落图缺省实例名：zh 化 + 同名去重序号（verdict 生产实测裁定：zh 界面缺省

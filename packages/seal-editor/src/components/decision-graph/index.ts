@@ -59,6 +59,9 @@ export { addStrikethrough, buildDiffString, compareAndUnifyLists, compareStringF
 export { calculateDiffGraph, processEdges, processNodes, type ProcessNodesOptions } from './diff/utility';
 export { computeGraphDiff, type GraphDiff, type GraphNodeChange } from './diff/compute-graph-diff';
 
+// 批 8 · zen $ 引用语义：节点名唯一性检测（宿主保存闸工具——重名清单纯函数）
+export { detectDuplicateNames, type DuplicateNameEntry } from './graph-diagnostics';
+
 export { TabRequest, type TabRequestProps } from './graph/tab-request';
 export { FixturesPanel } from './graph/fixtures-panel';
 export { InstanceEditor, type FunctionInstance } from './graph/instance-editor';

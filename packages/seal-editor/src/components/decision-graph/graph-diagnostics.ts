@@ -30,7 +30,7 @@ const REQUIRES_INPUT: readonly string[] = [
  * 表达式语法错不在内置面（内核无 zen 解析器）——宿主经 diagnostics prop 追加。
  */
 export const computeBuiltinDiagnostics = (graph: {
-  nodes?: Array<{ id: string; type?: string; content?: unknown }>;
+  nodes?: Array<{ id: string; type?: string; name?: string; content?: unknown }>;
   edges?: Array<{ targetId?: string }>;
 }): ValidationEntry[] => {
   const entries: ValidationEntry[] = [];
@@ -88,5 +88,47 @@ export const computeBuiltinDiagnostics = (graph: {
     }
   }
 
+  // 批 8：节点重名（zen $ 引用锚唯一性）——图级 error，挂首个撞名节点供面板跳转
+  for (const dup of detectDuplicateNames(graph)) {
+    entries.push({
+      nodeId: dup.nodeIds[0],
+      severity: 'error',
+      code: 'DUPLICATE_NAMES',
+      message: `Duplicate node names: ${dup.name} x${dup.count}`,
+    });
+  }
+
   return entries;
+};
+
+/** 重名清单条目（zen $ 引用锚语义：节点名是程序化引用锚，重名属未定义行为——静默错误比报错更危险） */
+export interface DuplicateNameEntry {
+  name: string;
+  count: number;
+  nodeIds: string[];
+}
+
+/**
+ * 图内节点名唯一性检测（批 8 · zen-engine $ 引用语义·宿主保存闸工具）：
+ * 全图全节点类型（$ 引用不区分类型）、trim 后精确匹配（大小写敏感跟随引擎原语义）、
+ * 空名/纯空白跳过（未命名节点本就不可被 $ 引用）、节点 id 不参与（内核内部锚与
+ * 作者引用锚两层分离）。纯函数——内置诊断（C）与宿主保存闸（D）共用。
+ */
+export const detectDuplicateNames = (graph: { nodes?: Array<{ id: string; name?: string }> }): DuplicateNameEntry[] => {
+  const byName = new Map<string, string[]>();
+  for (const node of graph?.nodes ?? []) {
+    const name = typeof node.name === 'string' ? node.name.trim() : '';
+    if (!name) {
+      continue;
+    }
+    const ids = byName.get(name);
+    if (ids) {
+      ids.push(node.id);
+    } else {
+      byName.set(name, [node.id]);
+    }
+  }
+  return [...byName.entries()]
+    .filter(([, ids]) => ids.length > 1)
+    .map(([name, ids]) => ({ name, count: ids.length, nodeIds: ids }));
 };
