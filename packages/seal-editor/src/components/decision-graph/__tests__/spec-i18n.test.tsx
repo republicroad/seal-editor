@@ -57,7 +57,7 @@ const renderPanelWithLocale = (locale?: string) =>
 describe('内置节点汉化（审定译文渲染）', () => {
   it('locale=zh-CN：核心六节点 name+desc 渲染审定译文', () => {
     renderPanelWithLocale('zh-CN');
-    for (const name of ['输入', '输出', '决策表', '表达式', '函数', '条件分支']) {
+    for (const name of ['输入节点', '输出节点', '决策表', '表达式', '函数', '条件分支']) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
     for (const desc of ['提供输入上下文', '输出结果', '规则表格', '字段映射', 'JavaScript 函数', '按条件路由']) {

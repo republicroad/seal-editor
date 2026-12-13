@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.3.1](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.3.0...@republicroad/seal-editor@3.3.1) (2026-12-14)
+
+### Bug Fixes
+
+- **i18n:** 节点名词条实视修订（用户看板实视裁定，对称两处）——`dg.node.request.name` zh「输入」→「**输入节点**」、`dg.node.response.name` zh「输出」→「**输出节点**」（原词太泛，与画布实例名易混；对称裁定经用户确认）。影响面=组件面板卡名/画布节点 type 徽标/配置面板标题；en 不动（Request/Response）
+
 # [3.3.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.2.0...@republicroad/seal-editor@3.3.0) (2026-12-14)
 
 内置节点汉化（verdict 用户终审定稿·21 键）：一处键三处生效（组件面板卡/画布节点卡/
