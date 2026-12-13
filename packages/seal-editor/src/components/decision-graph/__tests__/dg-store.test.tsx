@@ -186,6 +186,44 @@ describe('decision graph store actions', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it('reconnectEdge 改接端点——模型与 RF 视图双写并通知宿主（批 6 #1）', () => {
+    context.stateStore.setState({
+      decisionGraph: {
+        nodes: [inputNode(), inputNode('in2'), tableNode(), tableNode('dt2')],
+        edges: [{ ...edge('e1', 'in', 'dt'), sourceHandle: 'out-0', targetHandle: 'in-0' }],
+      },
+    });
+    const onChange = vi.fn();
+    context.listenerStore.setState({ onChange });
+    const setEdges = vi.fn();
+    context.referenceStore.setState({
+      edgesState: { current: [[], setEdges, vi.fn()] } as never,
+    });
+
+    act(() => {
+      context.actions.reconnectEdge('e1', {
+        sourceId: 'in2',
+        targetId: 'dt2',
+        sourceHandle: 'out-1',
+        targetHandle: 'in-1',
+      });
+    });
+
+    expect(context.stateStore.getState().decisionGraph.edges[0]).toMatchObject({
+      id: 'e1',
+      sourceId: 'in2',
+      targetId: 'dt2',
+      sourceHandle: 'out-1',
+      targetHandle: 'in-1',
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    // 视图层 updater 收到的是 xyflow 边（source/target 字段名）
+    const updater = setEdges.mock.calls[0][0] as (els: Array<Record<string, string>>) => Array<Record<string, string>>;
+    const rfEdge = updater([{ id: 'e1', source: 'in', target: 'dt' }])[0];
+    expect(rfEdge).toMatchObject({ source: 'in2', target: 'dt2' });
+  });
+
   it('does not touch the graph for non-removal edge changes', () => {
     context.stateStore.setState({
       decisionGraph: { nodes: [inputNode(), tableNode()], edges: [edge('e1', 'in', 'dt')] },
@@ -337,6 +375,40 @@ describe('undo/redo（P0-1 快照栈接线）', () => {
 
     act(() => context.actions.redo());
     expect(context.stateStore.getState().decisionGraph.edges).toHaveLength(0);
+  });
+
+  it('reconnectEdge 进栈——undo 恢复原端点、redo 复现改接（批 6 #1）', () => {
+    const initialEdge = { ...edge('e1', 'in', 'dt'), sourceHandle: 'out-0', targetHandle: 'in-0' };
+    act(() => {
+      context.actions.setDecisionGraph(
+        { nodes: [inputNode(), inputNode('in2'), tableNode(), tableNode('dt2')], edges: [initialEdge] },
+        { skipOnChangeEvent: true },
+      );
+    });
+
+    act(() =>
+      context.actions.reconnectEdge('e1', {
+        sourceId: 'in2',
+        targetId: 'dt2',
+        sourceHandle: 'out-1',
+        targetHandle: 'in-1',
+      }),
+    );
+    expect(context.stateStore.getState().decisionGraph.edges[0]).toMatchObject({ sourceId: 'in2', targetId: 'dt2' });
+
+    act(() => context.actions.undo());
+    expect(context.stateStore.getState().decisionGraph.edges[0]).toMatchObject({
+      sourceId: 'in',
+      targetId: 'dt',
+      sourceHandle: 'out-0',
+      targetHandle: 'in-0',
+    });
+
+    act(() => context.actions.redo());
+    expect(context.stateStore.getState().decisionGraph.edges[0]).toMatchObject({
+      sourceId: 'in2',
+      targetId: 'dt2',
+    });
   });
 
   it('undo 同步 RF 视图（nodesState 回写，画布跟随）', () => {

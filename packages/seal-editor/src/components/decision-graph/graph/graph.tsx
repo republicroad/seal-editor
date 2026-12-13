@@ -6,6 +6,7 @@ import {
   Controls,
   MiniMap,
   type NodeChange,
+  type NodePositionChange,
   Panel,
   ReactFlow,
   SelectionMode,
@@ -19,6 +20,7 @@ import equal from 'fast-deep-equal';
 import { ExpandIcon, Minimize2Icon, MinusIcon, PlusIcon, StickyNoteIcon } from 'lucide-react';
 import React, { type MutableRefObject, forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
 
+import { type HelperLineResult, computeHelperLines } from '../../../helpers/helper-lines';
 import { useT } from '../../../theming/i18n';
 import { App, Button, Typography } from '../../primitives';
 import {
@@ -88,6 +90,46 @@ const getDefaultNodeTypes = (): Record<string, React.FC<MinimalNodeProps>> =>
 
 const edgeTypes = {
   edge: React.memo(edgeFunction(null)),
+};
+
+// 批 6 #2 对齐参考线渲染：flow 坐标 → 屏幕像素（拖动中 viewport 恒定，
+// helperLine state 变化触发重渲染时读取实例即可，无需订阅 transform）。
+const HelperLines: React.FC<{ line: HelperLineResult; getViewport: () => Viewport | undefined }> = ({
+  line,
+  getViewport,
+}) => {
+  if (line.vertical === undefined && line.horizontal === undefined) {
+    return null;
+  }
+  const viewport = getViewport();
+  if (!viewport) {
+    return null;
+  }
+  const commonStyle = {
+    position: 'absolute' as const,
+    background: 'var(--seal-color-primary)',
+    opacity: 0.6,
+  };
+  return (
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 34, overflow: 'hidden' }}>
+      {line.vertical !== undefined && (
+        <div
+          style={{ ...commonStyle, left: line.vertical * viewport.zoom + viewport.x, top: 0, width: 1, height: '100%' }}
+        />
+      )}
+      {line.horizontal !== undefined && (
+        <div
+          style={{
+            ...commonStyle,
+            top: line.horizontal * viewport.zoom + viewport.y,
+            left: 0,
+            height: 1,
+            width: '100%',
+          }}
+        />
+      )}
+    </div>
+  );
 };
 
 export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reactFlowProOptions, className }, ref) {
@@ -246,6 +288,49 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
     [nodesState[0], annotationFlowNodes],
   );
 
+  // 批 6 #2 对齐参考线：拖动中命中的线位（flow 坐标），拖动结束清空
+  const [helperLine, setHelperLine] = useState<HelperLineResult>({});
+
+  // 批 6 #2 拖动吸附：8 向参考线命中则改写 position change（多选拖动全体平移同 delta，
+  // 与单节点吸附一致）；提交语义不动——handleNodesChange 的 pushUndo/onChange 走原路
+  const snapDragChanges = React.useCallback(
+    (changes: NodeChange[]): NodeChange[] => {
+      const first = changes.find(
+        (c) => c.type === 'position' && (c as NodePositionChange).dragging && (c as NodePositionChange).position,
+      ) as NodePositionChange | undefined;
+      const firstPosition = first?.position;
+      if (!first || !firstPosition) {
+        return changes;
+      }
+      const moving = nodesState[0].find((n) => n.id === first.id);
+      if (!moving) {
+        return changes;
+      }
+      const others = nodesState[0]
+        .filter((n) => n.id !== first.id && n.type !== 'annotationNode')
+        .map((n) => ({ position: n.position, measured: n.measured }));
+      const line = computeHelperLines({ position: firstPosition, measured: moving.measured }, others);
+      setHelperLine(line);
+      const dx = line.snapX !== undefined ? line.snapX - firstPosition.x : 0;
+      const dy = line.snapY !== undefined ? line.snapY - firstPosition.y : 0;
+      if (!dx && !dy) {
+        return changes;
+      }
+      return changes.map((c) =>
+        c.type === 'position' && (c as NodePositionChange).dragging && (c as NodePositionChange).position
+          ? {
+              ...c,
+              position: {
+                x: (c as NodePositionChange).position!.x + dx,
+                y: (c as NodePositionChange).position!.y + dy,
+              },
+            }
+          : c,
+      );
+    },
+    [nodesState[0]],
+  );
+
   // 变更路由：annotation- 前缀 → 注释动作（几何持久化到 annotations）；其余 → 语义图节点
   const handleRoutedNodesChange = React.useCallback(
     (changes: NodeChange[]) => {
@@ -257,10 +342,20 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
         graphActions.applyAnnotationChanges(annotationChanges);
       }
       if (rest.length > 0) {
-        graphActions.handleNodesChange(rest);
+        let routed = rest;
+        // 批 6 #2 对齐参考线：拖动中吸附；拖动结束（dragging=false）清线
+        if (!disabled && !canvasLocked) {
+          const positionChanges = rest.filter((c) => c.type === 'position');
+          if (positionChanges.some((c) => (c as NodePositionChange).dragging)) {
+            routed = snapDragChanges(routed);
+          } else if (positionChanges.length > 0) {
+            setHelperLine({});
+          }
+        }
+        graphActions.handleNodesChange(routed);
       }
     },
-    [graphActions],
+    [graphActions, disabled, canvasLocked, snapDragChanges],
   );
 
   // P0-1 undo/redo 键位（⌘Z/⌘⇧Z；Win Ctrl+Z/Ctrl+Y）——window 级监听：
@@ -411,6 +506,18 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
     graphActions.addEdges([mapToDecisionEdge(edge)]);
   };
 
+  // 批 6 #1：边重连（拖动已连边端点改接新目标——xyflow edgesReconnectable 内建交互）。
+  // reconnectEdge 走 pushUndo 四件套（与 onConnect 同级编辑语义，可撤销）。
+  const onReconnect = (oldEdge: any, newConnection: any) => {
+    if (disabled) return;
+    graphActions.reconnectEdge(oldEdge.id, {
+      sourceId: newConnection.source,
+      targetId: newConnection.target,
+      sourceHandle: newConnection.sourceHandle ?? null,
+      targetHandle: newConnection.targetHandle ?? null,
+    });
+  };
+
   useGraphSerializers({
     reactFlowInstance,
     onRestoreViewport: (viewport) => {
@@ -535,6 +642,7 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
               onDrop={onDrop}
               onDragOver={onDragOver}
               onConnect={onConnect}
+              onReconnect={onReconnect}
               isValidConnection={isValidConnection}
               proOptions={reactFlowProOptions}
               nodesConnectable={!disabled && !canvasLocked}
@@ -602,6 +710,8 @@ export const Graph = forwardRef<GraphRef, GraphProps>(function GraphInner({ reac
                   <StickyNoteIcon className='size-3' />
                 </ControlButton>
               </Controls>
+              {/* 批 6 #2 对齐参考线（z 34：低于选区层 35、高于 pinned 30） */}
+              <HelperLines line={helperLine} getViewport={() => reactFlowInstance.current?.getViewport()} />
               {/* 批 6 A：MiniMap 移至 bottom-right——与 Controls（bottom-left）同锚叠放致
                   控制条五钮全部不可点（verdict 3.0.x 走查实证 elementFromPoint 命中
                   minimap-svg）；xyflow 惯例位=MiniMap 右下、Controls 左下 */}

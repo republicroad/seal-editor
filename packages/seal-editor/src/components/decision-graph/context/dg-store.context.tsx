@@ -238,6 +238,11 @@ export type DecisionGraphStoreType = {
     addEdges: (edge: DecisionEdge[]) => void;
     removeEdges: (ids: string[]) => void;
     removeEdgeByHandleId: (handleId: string) => void;
+    /** 批 6 #1：边重连（拖动已连边端点改接）——pushUndo 四件套 */
+    reconnectEdge: (
+      edgeId: string,
+      patch: Partial<Pick<DecisionEdge, 'sourceId' | 'targetId' | 'sourceHandle' | 'targetHandle'>>,
+    ) => void;
     setHoveredEdgeId: (edgeId: string | null) => void;
 
     closeTab: (id: string, action?: string) => void;
@@ -776,6 +781,34 @@ export const DecisionGraphProvider: React.FC<React.PropsWithChildren<DecisionGra
         edgesState?.current?.[1]?.(mapToGraphEdges(edges));
         const newDecisionGraph = produce(decisionGraph, (draft) => {
           draft.edges = edges;
+        });
+
+        stateStore.setState({ decisionGraph: newDecisionGraph });
+        listenerStore.getState().onChange?.(newDecisionGraph);
+      },
+      // 批 6 #1：边重连（拖动已连边端点改接新目标）——pushUndo 四件套全模式
+      reconnectEdge: (edgeId, patch) => {
+        pushUndo();
+
+        const { edgesState } = referenceStore.getState();
+        const { decisionGraph } = stateStore.getState();
+
+        edgesState?.current?.[1]?.((els) =>
+          els.map((edge) =>
+            edge.id === edgeId
+              ? {
+                  ...edge,
+                  ...(patch.sourceId !== undefined ? { source: patch.sourceId } : {}),
+                  ...(patch.targetId !== undefined ? { target: patch.targetId } : {}),
+                  sourceHandle: patch.sourceHandle ?? null,
+                  targetHandle: patch.targetHandle ?? null,
+                }
+              : edge,
+          ),
+        );
+        const newDecisionGraph = produce(decisionGraph, (draft) => {
+          const edge = (draft.edges || []).find((e) => e.id === edgeId);
+          if (edge) Object.assign(edge, patch);
         });
 
         stateStore.setState({ decisionGraph: newDecisionGraph });
