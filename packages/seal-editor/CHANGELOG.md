@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.3.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.2.0...@republicroad/seal-editor@3.3.0) (2026-12-14)
+
+内置节点汉化（verdict 用户终审定稿·21 键）：一处键三处生效（组件面板卡/画布节点卡/
+配置面板标题，⌘K 第四处同享）。
+
+### Features
+
+- **i18n:** A 组核心节点 12 键 `dg.node.{request,response,decisionTable,expression,function,switch}.{name,desc}`——zh 审定译文：输入/输出/决策表/表达式/函数/条件分支（desc：提供输入上下文/输出结果/规则表格/字段映射/JavaScript 函数/按条件路由）；en 收英文原文
+- **i18n:** B 组页签与头部 3 键——`dg.tab.graph` zh「图」→「决策图」；`dg.header.moreOptions`/`dg.header.enableGraph` 新键（旧 `shell.moreOptions`[死键]/`shell.enableGraph` 删除）
+- **i18n:** C 组缩放控制条 4 键 `dg.controls.{panel,zoomIn,zoomOut,fitView}`（画布工具/放大/缩小/适应视图）——旧 `dg.zoomIn/dg.zoomOut/dg.fitView` 删除
+- **i18n:** D 组杂项 2 键——`dg.minimap.label`（小地图，旧 `dg.minimap` 删除）+ `dg.a11y.pressEnter`（按回车或空格选中）
+- **graph:** xyflow 内建 aria 经 `ariaLabelConfig` 七键同源汉化（controls 容器/三钮/minimap/node.a11yDescription default+keyboardDisabled——pressEnter 长短两版同收审定简化译文）
+- **spec:** `NodeSpecification` 新增可选 `displayNameKey`/`descriptionKey` 字段（MinimalNodeSpecification Pick 同步扩展）+ `resolveSpecificationDisplayName`/`resolveSpecificationShortDescription` 公开 resolver——custom 节点名=用户数据不译；静态英文值保留为回落
+
+### Tests
+
+- resolver 单测×2 + locale=zh-CN 组件渲染断言（六节点 name+desc 审定译文）+ en 缺省回归锚（新旧双 locale 快照口径）
+
+宿主影响：引用旧键（`dg.zoom*`/`dg.minimap`/`shell.enableGraph`/`shell.moreOptions`）的 overrides 按 `dg.controls.*`/`dg.minimap.label`/`dg.header.*` 迁移。
+
 # [3.2.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.1.1...@republicroad/seal-editor@3.2.0) (2026-12-13)
 
 批 6 画布交互增量（业界画布决策流走查低垂果实）。

@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.3.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.2.2...@republicroad/seal-appshell@3.3.0) (2026-12-14)
+
+内置节点汉化（verdict 终审定稿·21 键）随车——DefaultShellHeader 两处收口。
+
+### Features
+
+- **shell:** More options 下拉钮 title/aria 词条化（原为硬编码英文——批 6 头部钮词条化漏网点）；键 `dg.header.moreOptions`（更多操作）
+- **shell:** Enable graph 开关 aria 键名归位 `shell.enableGraph` → `dg.header.enableGraph`（zh 译文「启用决策图」与审定一致，不改语义）
+
 # [3.2.2](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-appshell@3.2.1...@republicroad/seal-appshell@3.2.2) (2026-12-13)
 
 ### Bug Fixes
