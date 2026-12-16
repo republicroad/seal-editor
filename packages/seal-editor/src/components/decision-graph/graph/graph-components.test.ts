@@ -26,6 +26,24 @@ describe('matchComponent (L6 面板搜索索引)', () => {
     expect(matchComponent(spec(), '自定义')).toEqual([]);
   });
 
+  test('匹配面三路（批 8 · verdict 需求）：原始 name + tools[].name 命中', () => {
+    const el = spec({
+      displayName: '回看窗口',
+      shortDescription: '函数集合(2)',
+      name: 'lookback',
+      tools: [{ name: 'bidegree' }, { name: 'scoreboard' }],
+    } as Partial<NodeSpecification>);
+    // 原始 name 命中（domain-neutral 改名后旧名兜底）
+    expect(matchComponent(el, 'lookback')).toEqual([]);
+    // tools[].name 命中 -> 返回工具名词条（卡面高亮）
+    expect(matchComponent(el, 'bidegree')).toEqual(['bidegree']);
+    expect(matchComponent(el, 'scoreboard')).toEqual(['scoreboard']);
+    // 本地化 title 命中不变
+    expect(matchComponent(el, '回看窗口')).toEqual([]);
+    // 未传 tools 的内置规格不受影响
+    expect(matchComponent(spec({ displayName: '决策表' }), '决策表')).toEqual([]);
+  });
+
   test('本地化名匹配（批 8 · verdict 实测）：zh 名/描述经 localized 参数命中 -> []', () => {
     const el = spec({ displayName: 'Decision table', shortDescription: 'Rules spreadsheet' });
     expect(matchComponent(el, '决策表', { name: '决策表', description: '规则表格' })).toEqual([]);

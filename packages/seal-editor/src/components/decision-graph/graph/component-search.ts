@@ -19,11 +19,30 @@ export const matchComponent = (
     return null;
   }
 
-  const ownHit = [el.type, el.displayName, localized?.name, el.shortDescription, localized?.description, el.group]
+  // P1（verdict 需求）：匹配面三路——本地化词面 + 原始 name + tools[].name。
+  // 节点名是程序化引用锚（zen $ 语义），开发者按 tool name / 英文名检索是合理
+  // 路径（API 参数即工具名）；卡名 domain-neutral 改名后旧名认知靠英文匹配兜底。
+  const customFields = el as { name?: string; tools?: Array<{ name?: string }> };
+  const ownHit = [
+    el.type,
+    el.displayName,
+    localized?.name,
+    localized?.description,
+    el.shortDescription,
+    el.group,
+    customFields.name,
+  ]
     .filter(Boolean)
     .some((field) => String(field).toLowerCase().includes(query));
   if (ownHit) {
     return [];
+  }
+
+  const toolHits = (customFields.tools ?? [])
+    .map((tool) => tool?.name)
+    .filter((name): name is string => typeof name === 'string' && name.toLowerCase().includes(query));
+  if (toolHits.length > 0) {
+    return toolHits;
   }
 
   const keywordHits = (el.searchKeywords ?? []).filter((keyword) => keyword.toLowerCase().includes(query));

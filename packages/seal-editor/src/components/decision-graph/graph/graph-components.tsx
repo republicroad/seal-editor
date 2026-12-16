@@ -160,7 +160,9 @@ export const GraphComponents: React.FC<GraphComponentsProps> = React.memo(({ inp
                 groups[group]?.length > 0 && (
                   <React.Fragment key={group}>
                     {(groups?.[group] || []).map((customNode) => {
-                      const matched = search?.trim?.() ? matchComponent(customNode, search) : null;
+                      const matched = search?.trim?.()
+                        ? matchComponent(customNode, search, localizedOf(customNode))
+                        : null;
                       return (
                         <DragDecisionNode
                           collapsed={collapsed}
@@ -184,6 +186,10 @@ export const GraphComponents: React.FC<GraphComponentsProps> = React.memo(({ inp
                 ),
             );
         })}
+        {/* P0（verdict 走查）：sticky 搜索框滚动到底遮挡列表尾部——末位卡（EXT 组）
+            若高度 ≤ 搜索框则完全不可见（生产实测）。占位=搜索框高度余量，
+            确保滚到底时末卡完全越过 sticky 区。 */}
+        <div className='h-10 shrink-0' aria-hidden />
       </div>
     </div>
   );
@@ -208,7 +214,7 @@ const DragDecisionNode: React.FC<
       | 'descriptionKey'
       | 'searchKeywords'
       | 'meta'
-    >;
+    > & { tools?: Array<{ name?: string }> };
     /** L6：经 searchKeywords（内部工具名等）命中时的高亮词条——替换 shortDescription 徽标展示 */
     matchedKeywords?: string[];
     disabled?: boolean;
@@ -221,6 +227,14 @@ const DragDecisionNode: React.FC<
     <div
       className={clsx('draggable-component relative cursor-grab [transform:translate(0)]')}
       draggable={!disabled}
+      title={
+        !collapsed && specification.tools?.length
+          ? specification.tools
+              .map((tool) => tool?.name)
+              .filter(Boolean)
+              .join(' · ')
+          : undefined
+      }
       {...props}
     >
       {originBadge && (

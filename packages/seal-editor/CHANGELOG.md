@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.7.0](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.6.2...@republicroad/seal-editor@3.7.0) (2026-12-16)
+
+verdict 3.6.2 生产走查转交：组件面板两 bug + 一需求（EXT 组末位「回看窗口」卡场景）。
+
+### Bug Fixes
+
+- **graph（P0）:** 组件面板平铺列表末卡滚动不可达——sticky 搜索框（`sticky top-0 z-[1]`）滚动到底时遮挡列表尾部，末位卡（EXT 组排最后）若高度 ≤ 搜索框则完全不可见（生产实测：EXT 组末卡只能靠搜索发现；助手侧 970/945 临界余量解释视口差异）。修=列表尾部加搜索框高度占位 sentinel（`h-10`），滚到底时末卡完全越过 sticky 区。附勘验口径澄清：用户侧 DOM「回看窗口」×2 非双实例——单卡内 name 与副标题同文本（搜索态 matchedKeywords 替换副标题后归 1），与「搜索态可达」现象自洽
+
+### Features
+
+- **graph（P1）:** 组件搜索匹配面三路——本地化词面 + 原始 `name` + `tools[].name`（verdict 需求：节点名是程序化引用锚，开发者按 tool name/英文名检索是合理路径；卡名 domain-neutral 改名后旧名认知靠英文匹配兜底）。tools 命中走高亮词条路径（卡面显示工具名徽标）；验收=搜 lookback/回看/bidegree 同命中回看窗口卡
+- **graph（P2）:** 目录卡悬停显示全量工具名（`title` 原生提示，`·` 分隔）——卡名 domain-neutral 化后工具名是回忆/定位锚点，多算子合一卡的发现性依赖它
+
+### Tests
+
+- matchComponent 三路匹配 1 用例（name/tools 高亮/localized 并行/无 tools 回归锚）——kernel 733 绿 / appshell 249 绿
+
 # [3.6.2](https://github.com/republicroad/seal-editor/compare/@republicroad/seal-editor@3.6.1...@republicroad/seal-editor@3.6.2) (2026-12-14)
 
 verdict 3.6.1 生产走查三项（P0 编排阻塞 + P1 汉化收官 + P2 弹窗布局）。
